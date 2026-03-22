@@ -58,10 +58,10 @@ It is not a roadmap phase. It is subordinate to `docs/ROADMAP.md` as an optional
 - Full coordinator run: **705 PASS / 0 FAIL / 11 SKIP**.
 
 ### Step 8: Docs cleanup / control-surface update
-- **Status:** IN PROGRESS
-- Update `docs/architecture/architecture/veda/SCHEMA-REFERENCE.md` with the three new tables.
-- Propagate playlist verification finding into YouTube docs.
-- Update `docs/DOCS-CLEANUP-TRACKER.md`.
+- **Status:** COMPLETE
+- Updated `docs/architecture/architecture/veda/SCHEMA-REFERENCE.md` with the three new tables.
+- Propagated playlist verification finding into YouTube docs.
+- Updated `docs/DOCS-CLEANUP-TRACKER.md`.
 
 ---
 
@@ -72,22 +72,31 @@ Y1 observation floor is done when:
 1. ✅ Migration applied cleanly. Build passes.
 2. ✅ Hammer module passes all non-SKIP cases.
 3. ✅ Full coordinator run shows no regressions (705 PASS / 0 FAIL / 11 SKIP).
-4. ⬜ Schema reference doc updated.
-5. ⬜ Cleanup layer updated.
+4. ✅ Schema reference doc updated.
+5. ✅ Cleanup layer updated.
+
+**Y1 observation floor is COMPLETE.**
+
+---
+
+## Read Surfaces Follow-On
+
+The Y1 read-surface package is tracked in a separate implementation plan:
+- `docs/systems/veda/youtube-observatory/y1-read-surfaces-implementation-plan.md`
+
+Read surfaces are bounded read-only compute-on-read routes over the existing Y1 tables. No schema expansion.
 
 ---
 
 ## Out of Scope
 
-- Read routes (deferred until observation floor is hammer-validated)
 - Enrichment (post-Y1)
-- Derived read surfaces (compute-on-read, post-Y1)
-- MCP tool definitions (after read routes exist)
-- VS Code extension integration (after read routes exist)
+- MCP tool definitions (after read routes are validated)
+- VS Code extension integration (after read routes are validated)
 
 ---
 
 ## Document Notes
 
-- This plan covers only the observation floor. Read surfaces, derived intelligence, and operator-surface integration are follow-on work.
+- This plan covers the observation floor. Read surfaces have their own implementation plan.
 - The plan is intentionally short. If it grows beyond this page, something has gone wrong.

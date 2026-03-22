@@ -400,3 +400,30 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Full coordinator baseline after SC implementation: **761 PASS / 0 FAIL / 11 SKIP**
 - Lane status is now implementation complete and validated
 - Read routes remain deferred; v1 remains bounded to write-floor observability only
+
+## YouTube observatory Y1 read surfaces implementation
+
+- Four bounded read-only surfaces implemented over existing Y1 observation floor tables
+- No schema changes — pure compute-on-read over `YtSearchTarget`, `YtSearchSnapshot`, `YtSearchElement`
+- Added docs:
+  - `docs/systems/veda/youtube-observatory/y1-read-surfaces-judgment.md` — pins four surfaces, route paths, ordering, boundedness, honesty rules
+  - `docs/systems/veda/youtube-observatory/y1-read-surfaces-hammer-story.md` — 28 test cases across 8 categories
+  - `docs/systems/veda/youtube-observatory/y1-read-surfaces-implementation-plan.md` — bounded implementation sequence
+- Added pure compute library:
+  - `src/lib/seo/youtube/yt-read-surfaces.ts` — four pure functions, no I/O, deterministic ordering
+- Added routes:
+  - `GET /api/seo/youtube/targets/[id]/overview`
+  - `GET /api/seo/youtube/targets/[id]/result-type-composition`
+  - `GET /api/seo/youtube/targets/[id]/freshness-distribution`
+  - `GET /api/seo/youtube/targets/[id]/channel-footprint`
+- Added hammer:
+  - `scripts/hammer/hammer-youtube-read-surfaces.ps1` — registered in both parse-check and run sections of `api-hammer.ps1`
+  - Seeds via existing Y1 ingest route, tests all four read routes
+- Updated `y1-implementation-plan.md` with read-surfaces follow-on reference
+- Placement rule followed: all YouTube observatory docs under `docs/systems/veda/youtube-observatory/` only
+- Read routes use `resolveProjectId` (with default fallback — safe for reads per house style)
+- Cross-project non-disclosure enforced on all four routes (target lookup + projectId match)
+- Composition and footprint routes support `snapshotLimit` query param (1-20, default 5)
+- Freshness distribution computes buckets relative to snapshot `capturedAt`, not wall clock
+- Null `channelId` elements excluded from channel aggregation, counted separately
+- Null `observedPublishedAt` elements excluded from freshness buckets, counted separately
