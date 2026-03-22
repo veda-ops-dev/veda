@@ -330,6 +330,7 @@ It does not mean every surface has equal strategic priority.
 | 22 | Keyword Impact Ranking | `src/lib/seo/serp-keyword-impact.ts` | `src/app/api/seo/serp-disturbances/route.ts` |
 | 23 | Alert-Affected Keyword Set | `src/lib/seo/serp-keyword-impact.ts` | `src/app/api/seo/serp-disturbances/route.ts` |
 | 24 | Operator Action Hints | `src/lib/seo/serp-operator-hints.ts` | `src/app/api/seo/serp-disturbances/route.ts` |
+| 25 | SERP Promotions | `src/lib/seo/serp-promotions.ts` | `src/app/api/seo/keyword-targets/[id]/serp-promotions/route.ts` |
 | — | Domain Dominance | `src/lib/seo/domain-dominance.ts` | `src/app/api/seo/keyword-targets/[id]/domain-dominance/route.ts` |
 | — | Intent Drift | `src/lib/seo/intent-drift.ts` | `src/app/api/seo/keyword-targets/[id]/intent-drift/route.ts` |
 | — | Feature Volatility | `src/lib/seo/feature-volatility.ts` | `src/app/api/seo/keyword-targets/[id]/feature-volatility/route.ts` |
@@ -460,3 +461,4 @@ The durable rule remains:
 - V Forge executes
 
 This document exists so that the active implementation surface stays legible, bounded, and safe to extend.
+

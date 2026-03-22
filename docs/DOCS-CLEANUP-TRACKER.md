@@ -469,3 +469,16 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Full coordinator baseline after implementation: **826 PASS / 0 FAIL / 8 SKIP**
 - SIL layer number not yet assigned; will be assigned when registry update is made
 - Lane status is now implementation complete and validated
+
+## Search-intelligence registry cleanup
+
+- `docs/architecture/architecture/veda/search-intelligence-layer.md` updated to register **Layer 25 - SERP Promotions**
+- Registry anchor pinned to:
+  - `src/lib/seo/serp-promotions.ts`
+  - `src/app/api/seo/keyword-targets/[id]/serp-promotions/route.ts`
+- This resolves the post-validation note that SERP Promotions had no assigned SIL layer number yet
+- PR stack remains ordered and mergeable:
+  - PR #1 `search-console-owned-performance-v1` -> `main`
+  - PR #2 `youtube-read-surfaces-v1` -> `search-console-owned-performance-v1`
+  - PR #3 `serp-promotions-v1` -> `youtube-read-surfaces-v1`
+- Recommended merge order is PR #1 -> PR #2 -> PR #3
