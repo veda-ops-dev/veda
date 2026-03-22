@@ -79,6 +79,9 @@ enum EntityType {
   ytSearchSnapshot
   ga4PropertyTarget
   ga4PageObservation
+  scPropertyTarget
+  scPageObservation
+  scUrlInspection
 }
 
 // EventType — observatory-scoped audit events
@@ -103,6 +106,9 @@ enum EventType {
   YT_SEARCH_SNAPSHOT_RECORDED
   GA4_PROPERTY_TARGET_CREATED
   GA4_PAGE_CAPTURE_RECORDED
+  SC_PROPERTY_TARGET_CREATED
+  SC_PAGE_CAPTURE_RECORDED
+  SC_URL_INSPECTION_RECORDED
 }
 
 enum ActorType {
@@ -154,6 +160,13 @@ enum CgLinkRole {
   navigation
 }
 
+// Search Console property type — governed enum for domain vs URL-prefix properties.
+// Google has supported exactly two property types since 2019. DB-level constraint preferred.
+enum ScPropertyType {
+  domain
+  url_prefix
+}
+
 // =============================================================================
 // Project — Thin observatory scoping container
 // Every observatory record belongs to exactly one project unless intentionally global.
@@ -194,6 +207,10 @@ model Project {
   ga4PropertyTargets       Ga4PropertyTarget[]
   ga4PageObservations      Ga4PageObservation[]
   ga4PageBreakdowns        Ga4PageBreakdown[]
+  // Search Console Owned-Performance Observatory
+  scPropertyTargets        ScPropertyTarget[]
+  scPageObservations       ScPageObservation[]
+  scUrlInspections         ScUrlInspection[]
 }
 
 // =============================================================================
@@ -741,3 +758,92 @@ model Ga4PageBreakdown {
   @@index([ga4PageObservationId])
 }
 
+// =============================================================================
+// Search Console Owned-Performance Observatory — v1 Observation Floor
+//
+// Three-table minimum shape per search-console-schema-judgment.md.
+// Pre-click search visibility and URL inspection observability only.
+// No read routes at v1.
+//
+// Identity: page + reportingDate (page-level daily final)
+// Replay boundary: captureRef
+// reportingDate stored as YYYY-MM-DD (SC API native format)
+// clicks/impressions stored as Int (semantic counts)
+// ctr/position stored as Float
+// =============================================================================
+
+// ScPropertyTarget — Governance record for a project-scoped Search Console property.
+// Declares which SC property a project observes.
+model ScPropertyTarget {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId    String         @db.Uuid
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  siteUrl      String
+  propertyType ScPropertyType
+  displayName  String?
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  pageObservations ScPageObservation[]
+  urlInspections   ScUrlInspection[]
+
+  @@unique([projectId, siteUrl])
+  @@index([projectId])
+}
+
+// ScPageObservation — Immutable page-level daily search-performance observation.
+// v1 floor: page × reportingDate per property target per captureRef.
+model ScPageObservation {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String   @db.Uuid
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  scPropertyTargetId  String   @db.Uuid
+  scPropertyTarget    ScPropertyTarget @relation(fields: [scPropertyTargetId], references: [id], onDelete: Restrict)
+  captureRef          String   @db.VarChar(255)
+  page                String
+  reportingDate       String
+  capturedAt          DateTime
+  dataState           String   @default("final")
+  clicks              Int
+  impressions         Int
+  ctr                 Float
+  position            Float
+  rawPayload          Json
+  createdAt           DateTime @default(now())
+
+  @@unique([projectId, scPropertyTargetId, page, reportingDate, captureRef])
+  @@index([projectId, reportingDate])
+  @@index([projectId, page, reportingDate])
+  @@index([scPropertyTargetId, capturedAt])
+  @@index([projectId, scPropertyTargetId, reportingDate])
+}
+
+// ScUrlInspection — Immutable point-in-time URL inspection observation.
+// Records what Google reported about a specific URL's indexed state.
+model ScUrlInspection {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String   @db.Uuid
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  scPropertyTargetId  String   @db.Uuid
+  scPropertyTarget    ScPropertyTarget @relation(fields: [scPropertyTargetId], references: [id], onDelete: Restrict)
+  captureRef          String   @db.VarChar(255)
+  inspectedUrl        String
+  capturedAt          DateTime
+  verdict             String
+  coverageState       String?
+  robotsTxtState      String?
+  indexingState        String?
+  pageFetchState      String?
+  googleCanonical     String?
+  userCanonical       String?
+  lastCrawlTime       String?
+  crawledAs           String?
+  rawPayload          Json
+  createdAt           DateTime @default(now())
+
+  @@unique([projectId, scPropertyTargetId, inspectedUrl, captureRef])
+  @@index([projectId, inspectedUrl])
+  @@index([scPropertyTargetId, capturedAt])
+  @@index([projectId])
+}
