@@ -1852,3 +1852,68 @@ The schema judgment is now pinned around a narrow page/day/host observation floo
 - implement the GA4 observation floor per the new schema judgment, hammer story, and implementation plan
 - keep the first coding pass narrow and operator-triggered
 - defer read routes until the write floor is hammer-valid
+
+## Search Console Owned-Performance Implementation-Decision Artifacts
+
+### Resolution summary
+
+The Search Console lane now has the three implementation-decision artifacts needed to move from doctrine into coding posture. Official Google API research was completed against Search Console documentation before schema decisions were made.
+
+### Grounded ideas preserved
+- SC `reportingDate` is `YYYY-MM-DD` (different from GA4's `YYYYMMDD`) — each lane stores dates in the format its provider uses
+- page-level daily final data is the correct v1 floor — query-level hits row limits fastest and is the most expensive API query shape per Google's load quota docs
+- `dataState` field is present in schema even though v1 only stores `"final"` — prevents future migration when fresh/hourly support is added
+- SC API returns top rows only sorted by clicks descending — the lane must not pretend absent pages were observed and found to have zero performance
+- URL Inspection is point-in-time Google-reported indexed-state truth for one URL — not a live crawl, not general site truth
+- SC page identity is a full URL (scheme + hostname + path) — different from GA4 path-only identity; cross-lane joins require explicit reconciliation
+- existing `SearchPerformance` model is not modified — new properly-governed tables with captureRef, rawPayload, dataState, and property-target governance
+- BigQuery bulk export is a future escalation path (push-based, no row limits, requires GCP billing) — not v1
+- `clicks`/`impressions` stored as `Int` (semantic counts; raw provider doubles preserved in `rawPayload`; non-integer counts rejected explicitly)
+- `ctr`/`position` stored as `Float` (genuinely non-integer values)
+- `propertyType` governed by `ScPropertyType` Prisma enum (`domain`, `url_prefix`) — small governed set, DB-level constraint preferred
+
+### Ideas explicitly rejected
+- query-level observation in v1 floor (deferred — warehouse sprawl risk, most expensive API shape)
+- hourly observation in v1 (deferred — always non-final, adds complexity without answering core v1 question)
+- merging GA4 and SC into one observation table or one identity space
+- aggressive URL rewriting at ingest (SC URLs should be preserved as reported)
+- treating URL Inspection results as general crawl or site-state truth
+- BigQuery-first architecture at v1
+- repurposing the legacy `SearchPerformance` model
+- storing clicks/impressions as Float (they are counts; raw doubles preserved in rawPayload)
+- storing propertyType as plain string (small governed set, DB enum preferred)
+
+### Active direction
+- implement the SC observation floor per the new schema judgment, hammer story, and implementation plan
+- two ingest routes: Search Analytics + URL Inspection
+- keep the first coding pass narrow: page-level daily final only
+- defer read routes until the write floor is hammer-valid
+- defer query-level, hourly, and breakdown dimensions to bounded future expansions
+
+## Search Console Owned-Performance v1 Implementation Complete
+
+### Resolution summary
+
+The Search Console lane has now moved from doctrine and implementation-planning posture into implemented-and-validated repo reality. The v1 observation floor exists in code, schema, routes, fixtures, and hammer coverage, and the full coordinator run passed at **761 PASS / 0 FAIL / 11 SKIP**.
+
+### Grounded ideas preserved
+- Search Console needed its own bounded observation floor rather than reuse of the legacy SearchPerformance model
+- Search Analytics and URL Inspection remain separate source families with separate routes and separate observation semantics
+- page/day final Search Analytics truth is enough for v1 and remains more honest than query/hourly/blob ambition
+- full URL identity should be preserved exactly at ingest for SC page observations
+- whole-number numeric provider counts can be accepted and stored as Int; fractional counts must be rejected explicitly; no silent rounding or truncation
+- ScPropertyType as a small governed enum is the correct constraint posture for property identity
+- URL Inspection remains point-in-time Google-reported state for one URL, not a crawler or general site-state surface
+- hammer-first validation is what turned the lane from plausible into real
+
+### Ideas explicitly rejected
+- broadening v1 into query-level, hourly, device/country/searchAppearance breakdowns
+- merging Search Console and GA4 into one table or one route family
+- aggressive SC URL normalization at ingest
+- treating URL Inspection as site-wide crawl truth
+- calling the lane done before coordinator validation was green
+
+### Active direction
+- keep Search Console read routes deferred until there is a bounded need and explicit judgment for them
+- treat future query/hourly/breakdown expansion as separate bounded work
+- preserve the current narrow observation-floor posture unless a future lane decision explicitly broadens it

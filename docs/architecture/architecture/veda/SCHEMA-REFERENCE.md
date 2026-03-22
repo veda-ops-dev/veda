@@ -30,7 +30,7 @@ It does not model production workflows, owned drafts, publishing state for owned
 
 ## Schema Domains
 
-The current VEDA schema is organized into eight major domains.
+The current VEDA schema is organized into nine major domains.
 
 1. Project scoping
 2. Source and capture
@@ -38,8 +38,9 @@ The current VEDA schema is organized into eight major domains.
 4. Search intelligence
 5. YouTube search observatory
 6. GA4 owned-performance observatory
-7. System configuration
-8. Content graph
+7. Search Console owned-performance observatory
+8. System configuration
+9. Content graph
 
 ---
 
@@ -243,7 +244,53 @@ Key ideas:
 
 ---
 
-## 7. System Configuration
+## 7. Search Console Owned-Performance Observatory
+
+Three-table observation floor for page-level Search Console owned-performance observations and URL inspection diagnostics. Operator-triggered, observability-only. Grounded by `docs/systems/veda/owned-performance/search-console-schema-judgment.md`.
+
+### `ScPropertyTarget`
+
+Represents a governed decision to observe a Search Console property for a project.
+
+Key ideas:
+- project-scoped governance/config row for a Search Console property surface
+- unique within project + siteUrl
+- `siteUrl` is the Search Console property identifier exactly as used in API calls (e.g., `https://www.example.com/` or `sc-domain:example.com`)
+- `propertyType` is a `ScPropertyType` Prisma enum: `domain` or `url_prefix`
+- `isActive` defaults to true
+
+### `ScPageObservation`
+
+Represents an immutable page-level daily search-performance observation row.
+
+Key ideas:
+- v1 floor: page × reportingDate per property target per captureRef
+- `page` preserves the full URL as reported by Search Console (scheme + hostname + path)
+- `reportingDate` is stored as a `YYYY-MM-DD` string matching the SC API date format (different from GA4's `YYYYMMDD`)
+- `capturedAt` remains distinct from provider reporting date
+- `dataState` field present for future fresh-data support; v1 stores only `"final"`
+- metric quartet: `clicks` (Int), `impressions` (Int), `ctr` (Float), `position` (Float)
+- `clicks` and `impressions` are semantic counts stored as integers; raw provider doubles preserved in `rawPayload`
+- replay boundary is `captureRef`
+- `projectId` is denormalized for project-scoped reads
+- raw provider evidence preserved in `rawPayload`
+
+### `ScUrlInspection`
+
+Represents an immutable point-in-time URL inspection observation.
+
+Key ideas:
+- records what Google reported about a specific URL's indexed state at capture time
+- not a live crawl result; not general site-state truth
+- promoted fields: `verdict`, `coverageState`, `robotsTxtState`, `indexingState`, `pageFetchState`, `googleCanonical`, `userCanonical`, `lastCrawlTime`, `crawledAs`
+- inspection fields are stored as plain strings (not Prisma enums) to avoid migration churn
+- replay boundary is `captureRef`
+- `projectId` is denormalized for project-scoped reads
+- full `inspectionResult` preserved in `rawPayload`
+
+---
+
+## 8. System Configuration
 
 ### `SystemConfig`
 
@@ -259,7 +306,7 @@ It is not a substitute for arbitrary application state storage.
 
 ---
 
-## 8. Content Graph
+## 9. Content Graph
 
 The Content Graph models the observed structural state of external content surfaces.
 
@@ -397,9 +444,12 @@ The current schema uses these enum families:
 - `CapturedBy`
 
 ### Event enums
-- `EntityType` (includes `ytSearchTarget`, `ytSearchSnapshot`, `ga4PropertyTarget`, `ga4PageObservation`)
-- `EventType` (includes `YT_SEARCH_TARGET_CREATED`, `YT_SEARCH_SNAPSHOT_RECORDED`, `GA4_PROPERTY_TARGET_CREATED`, `GA4_PAGE_CAPTURE_RECORDED`)
+- `EntityType` (includes `ytSearchTarget`, `ytSearchSnapshot`, `ga4PropertyTarget`, `ga4PageObservation`, `scPropertyTarget`, `scPageObservation`, `scUrlInspection`)
+- `EventType` (includes `YT_SEARCH_TARGET_CREATED`, `YT_SEARCH_SNAPSHOT_RECORDED`, `GA4_PROPERTY_TARGET_CREATED`, `GA4_PAGE_CAPTURE_RECORDED`, `SC_PROPERTY_TARGET_CREATED`, `SC_PAGE_CAPTURE_RECORDED`, `SC_URL_INSPECTION_RECORDED`)
 - `ActorType`
+
+### Search Console enums
+- `ScPropertyType` (`domain`, `url_prefix`)
 
 ### Content graph enums
 - `CgSurfaceType`
@@ -475,6 +525,9 @@ Project
  ├─ Ga4PropertyTarget
  │   └─ Ga4PageObservation
  │       └─ Ga4PageBreakdown
+ ├─ ScPropertyTarget
+ │   ├─ ScPageObservation
+ │   └─ ScUrlInspection
  ├─ CgSurface
  │   └─ CgSite
  │       └─ CgPage
@@ -498,4 +551,3 @@ Use this document when you need to:
 
 Do not use this document as a substitute for the real schema file.
 Use it as the architectural map that keeps humans and LLMs from getting lost.
-

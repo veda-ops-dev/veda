@@ -40,6 +40,15 @@ The following owned-performance lane docs are subordinate to this doc:
 - `docs/systems/veda/owned-performance/ingest-discipline.md`
 - `docs/systems/veda/owned-performance/validation-doctrine.md`
 - `docs/systems/veda/owned-performance/ga4-research-brief.md`
+- `docs/systems/veda/owned-performance/search-console-overview.md`
+- `docs/systems/veda/owned-performance/search-console-observatory.md`
+- `docs/systems/veda/owned-performance/search-console-observatory-model.md`
+- `docs/systems/veda/owned-performance/search-console-ingest-discipline.md`
+- `docs/systems/veda/owned-performance/search-console-validation-doctrine.md`
+- `docs/systems/veda/owned-performance/search-console-research-brief.md`
+- `docs/systems/veda/owned-performance/search-console-schema-judgment.md`
+- `docs/systems/veda/owned-performance/search-console-hammer-story.md`
+- `docs/systems/veda/owned-performance/search-console-implementation-plan.md`
 
 ---
 
@@ -134,13 +143,11 @@ VEDA must not collapse them into one fake truth surface.
 
 ### Search Console lane posture
 
-The Search Console lane is not scoped in this pass.
+The Search Console lane is now scoped as a **separately documented companion lane** under owned-performance.
 
-It is explicitly a **deferred, separately-scoped future lane**.
+It remains distinct from GA4 at the doctrine, model, ingest, and validation layers.
 
-No GSC docs should be created until the GA4 lane reaches doctrine completion and implementation readiness.
-
-Any future GSC docs belong under `docs/systems/veda/owned-performance/` alongside the GA4 lane docs, following the same placement and naming rules.
+Search Console docs belong under `docs/systems/veda/owned-performance/` alongside the GA4 lane docs, following the same placement and naming rules.
 
 ---
 
@@ -164,7 +171,7 @@ It is not strategy authority.
 
 The preferred first owned-performance surface is narrow:
 - GA4 as the post-click observatory source
-- Search Console treated as a separate companion lane, deferred
+- Search Console treated as a separate companion lane with its own doc pack and bounded research path
 - no ad or experimentation systems in the first slice
 
 This keeps the lane useful without turning VEDA into analytics swamp.
@@ -213,6 +220,15 @@ Examples:
 - `ingest-discipline.md`
 - `validation-doctrine.md`
 - `ga4-research-brief.md`
+- `search-console-overview.md`
+- `search-console-observatory.md`
+- `search-console-observatory-model.md`
+- `search-console-ingest-discipline.md`
+- `search-console-validation-doctrine.md`
+- `search-console-research-brief.md`
+- `search-console-schema-judgment.md`
+- `search-console-hammer-story.md`
+- `search-console-implementation-plan.md`
 
 ### Content Rules
 

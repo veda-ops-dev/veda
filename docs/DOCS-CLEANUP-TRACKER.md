@@ -221,20 +221,26 @@ These rules are part of the VEDA system invariants and must be preserved across 
 
 - Added initial successor doc set under `docs/systems/veda/owned-performance/`
 - First-pass docs (existed prior): `overview.md`, `ga4-observatory.md`, `instrumentation-and-access.md`
-- Doctrine pack completed in this pass:
-  - `overview.md` — revised: authority chain updated, GSC explicitly noted as deferred companion lane, new lane docs listed
+- GA4 doctrine pack completed in this pass:
+  - `overview.md` — revised: authority chain updated, Search Console lane now listed as a separately documented companion lane, new lane docs listed
   - `ga4-observatory.md` — revised: attribution model decision noted as required pre-schema step, observatory-model.md and ga4-research-brief.md cross-referenced
   - `instrumentation-and-access.md` — revised: instrumentation.ts ≠ GA4 clarification added, @next/third-parties noted as official path, vedaops.dev proving surface note added, research brief cross-referenced
   - `observatory-model.md` — created: entity model, observation model, joinability posture, time semantics, truth surface split, interpretation boundary, out-of-scope constraints
   - `ingest-discipline.md` — created: operator-triggered default, project scoping, joinability posture at boundary, raw evidence vs promoted fields, time discipline, idempotency posture, event logging/atomicity
   - `validation-doctrine.md` — created: hammer expectations, fixture-based vs live-source posture, PASS/FAIL/SKIP guidance, minimum v1 validation floor
   - `ga4-research-brief.md` — created: six priority-ranked research buckets, failure modes, bounded research sequence before schema/route judgment
+- Search Console doc pack added under `docs/systems/veda/owned-performance/`:
+  - `search-console-overview.md` — created: lane purpose, authority order, GA4 separation, boundary rules, placement/naming rules
+  - `search-console-observatory.md` — created: doctrine-level definition of Search Console as a Google Search visibility and inspection observatory surface; bounded first questions and source-honesty posture
+  - `search-console-observatory-model.md` — created: entity model, observation families, time semantics, identity/joinability posture, truth-surface split, interpretation boundary
+  - `search-console-ingest-discipline.md` — created: operator-triggered ingest rules, project scoping, minimal-normalization posture, Search Analytics boundedness, URL Inspection discipline, idempotency posture
+  - `search-console-validation-doctrine.md` — created: fixture-based validation posture, dimension-shape preservation, freshness/finality rules, inspection source-honesty expectations, minimum v1 validation floor
+  - `search-console-research-brief.md` — created: seven research buckets, priority ranking, failure modes, bounded research sequence before schema/route judgment
 - Placement rule in force: all owned-performance docs belong only under `docs/systems/veda/owned-performance/`
 - Naming rule in force: lowercase, hyphen-separated, functional names
-- Search Console is explicitly a deferred companion lane; no GSC docs until GA4 lane is doctrine-complete
 - No schema tables or route contracts were created by any of these docs
-- No live GA4 property has been accessed; the research brief defines what must happen before schema/route judgment is permitted
-- `https://www.vedaops.dev/` noted as a possible small-scope proving surface for instrumentation sanity and joinability confirmation
+- No live GA4 or Search Console property has been accessed in repo workflow; the research briefs define what must happen before schema/route judgment is permitted
+- `https://www.vedaops.dev/` remains noted as a possible small-scope proving surface for instrumentation sanity and joinability confirmation
 
 ## YouTube observatory Y1 implementation-decision artifacts
 
@@ -320,3 +326,77 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Hammer story now defines the v1 validation floor before code exists
 - Implementation plan now defines the straight-line sequence from schema to hammer validation
 - Lane is now in implementation-planning posture, not just doctrine/proving posture
+
+## Search Console owned-performance implementation-decision artifacts
+
+- Official Google API research completed against Search Console documentation (Search Analytics query, URL Inspection, Usage Limits)
+- `search-console-research-brief.md` updated with API research findings section
+- Added `docs/systems/veda/owned-performance/search-console-schema-judgment.md`
+- Added `docs/systems/veda/owned-performance/search-console-hammer-story.md`
+- Added `docs/systems/veda/owned-performance/search-console-implementation-plan.md`
+- `docs/systems/veda/owned-performance/overview.md` updated with new SC implementation-decision doc references
+- Schema judgment pins three-table minimum shape:
+  - `ScPropertyTarget`
+  - `ScPageObservation`
+  - `ScUrlInspection`
+- Key API-grounded judgments:
+  - `reportingDate` stored as `YYYY-MM-DD` string (SC API format, different from GA4's `YYYYMMDD`)
+  - v1 is page-level daily final data only
+  - query-level and hourly observations deferred from v1
+  - device/country breakdowns deferred from v1
+  - BigQuery bulk export out of scope for v1
+  - URL Inspection is point-in-time per URL, not general site truth
+  - `clicks`/`impressions` stored as `Int` (semantic counts); `ctr`/`position` stored as `Float`
+  - `dataState` field present for future fresh-data support
+  - page URLs preserved as full URLs (SC identity includes scheme + hostname)
+  - existing `SearchPerformance` model is not modified or replaced
+- Hammer story covers: target governance, page observation ingest, URL inspection ingest, project isolation, date format correctness, source honesty, replay behavior, malformed input rejection
+- Implementation plan defines straight-line sequence: schema → normalizers → request schemas → ingest routes → fixtures → hammer → build/validation
+- Lane is now in implementation-planning posture, ready for coding
+
+## Search Console doc-tightening pass
+
+- `search-console-schema-judgment.md` revised:
+  - `clicks` and `impressions` changed from `Float` to `Int` (semantically counts; raw provider doubles preserved in `rawPayload`)
+  - `ctr` and `position` remain `Float`
+  - `propertyType` changed from plain string to `ScPropertyType` Prisma enum (values: `domain`, `url_prefix`)
+- `search-console-hammer-story.md` revised:
+  - T1-01 updated: `propertyType` must be a governed enum value
+  - T1-01b added: invalid propertyType rejected at boundary
+  - T2-05b added: clicks/impressions must be integers
+  - T2-05c added: ctr/position must be floats
+  - T7-03b added: non-integer clicks rejected
+  - minimum v1 hammer floor updated with new assertions
+- `search-console-implementation-plan.md` revised:
+  - schema step updated: `ScPropertyType` enum, `Int` counts, `Float` rates
+  - normalizer step updated: rounding, enum validation
+  - request schema step updated: integer counts, enum-backed propertyType
+- No scope changes, no new tables, no new routes, no code yet
+
+## Search Console owned-performance v1 implementation complete
+
+- Search Console v1 observation floor is now implemented and validated in the clean repo
+- Added application code for:
+  - src/lib/owned-performance/search-console/normalize-sc-analytics.ts
+  - src/lib/owned-performance/search-console/normalize-sc-inspection.ts
+  - src/lib/schemas/sc-ingest.ts
+  - src/app/api/owned-performance/search-console/ingest/route.ts
+  - src/app/api/owned-performance/search-console/inspect/route.ts
+  - scripts/hammer/hammer-sc-owned-performance.ps1
+- Prisma schema now includes:
+  - ScPropertyType
+  - ScPropertyTarget
+  - ScPageObservation
+  - ScUrlInspection
+  - EntityType additions: scPropertyTarget, scPageObservation, scUrlInspection
+  - EventType additions: SC_PROPERTY_TARGET_CREATED, SC_PAGE_CAPTURE_RECORDED, SC_URL_INSPECTION_RECORDED
+- SCHEMA-REFERENCE.md updated with Search Console observatory section and enum listings
+- Search Analytics normalizer preserves full page URLs, enforces YYYY-MM-DD, accepts whole-number numeric counts, rejects fractional counts, stores clicks/impressions as Int, preserves ctr/position as Float
+- URL Inspection normalizer preserves point-in-time Google inspection truth for a specific URL and promotes bounded state fields without turning inspection into site-wide crawl truth
+- Two thin operator-triggered routes now exist:
+  - POST /api/owned-performance/search-console/ingest
+  - POST /api/owned-performance/search-console/inspect
+- Hammer module registered in coordinator surface and validated green
+- Full coordinator baseline after SC implementation: **761 PASS / 0 FAIL / 11 SKIP**
+- Lane status is now implementation complete and validated
+- Read routes remain deferred; v1 remains bounded to write-floor observability only
