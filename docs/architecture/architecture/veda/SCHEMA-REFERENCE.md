@@ -30,15 +30,16 @@ It does not model production workflows, owned drafts, publishing state for owned
 
 ## Schema Domains
 
-The current VEDA schema is organized into seven major domains.
+The current VEDA schema is organized into eight major domains.
 
 1. Project scoping
 2. Source and capture
 3. Event logging
 4. Search intelligence
 5. YouTube search observatory
-6. System configuration
-7. Content graph
+6. GA4 owned-performance observatory
+7. System configuration
+8. Content graph
 
 ---
 
@@ -201,7 +202,48 @@ Key ideas:
 
 ---
 
-## 6. System Configuration
+## 6. GA4 Owned-Performance Observatory
+
+Three-table observation floor for page-level GA4 owned-performance observations. Hostname-aware, operator-triggered, observability-only. Grounded by `docs/systems/veda/owned-performance/ga4-schema-judgment.md`.
+
+### `Ga4PropertyTarget`
+
+Represents a governed decision to observe a GA4 property for a project under a declared canonical production hostname.
+
+Key ideas:
+- project-scoped governance/config row for a GA4 property surface
+- unique within project + propertyId + canonicalHostName
+- `propertyId` is stored as a string because it is an external identifier
+- `canonicalHostName` declares the production hostname the target is meant to represent
+- `isActive` defaults to true
+
+### `Ga4PageObservation`
+
+Represents an immutable page-level daily observation row.
+
+Key ideas:
+- base observation floor is hostname-aware: `hostName + pagePath + reportingDate`
+- replay boundary is `captureRef`
+- `reportingDate` is stored as a `YYYYMMDD` string matching the GA4 API date dimension
+- `capturedAt` remains distinct from provider reporting date
+- base metric trio is `sessions`, `engagedSessions`, `activeUsers`
+- `projectId` is denormalized for project-scoped reads
+- raw provider evidence is preserved in `rawPayload`
+
+### `Ga4PageBreakdown`
+
+Represents an optional subordinate breakdown row linked to a base page observation.
+
+Key ideas:
+- used for justified breakdowns without polluting the base identity
+- `breakdownKind` is a plain string, not a Prisma enum
+- `breakdownSignature` provides stable per-observation uniqueness
+- current justified v1 breakdowns are `device_category` and `manual_session_attribution`
+- preserves full row-level evidence in `rawPayload`
+
+---
+
+## 7. System Configuration
 
 ### `SystemConfig`
 
@@ -217,7 +259,7 @@ It is not a substitute for arbitrary application state storage.
 
 ---
 
-## 7. Content Graph
+## 8. Content Graph
 
 The Content Graph models the observed structural state of external content surfaces.
 
@@ -355,8 +397,8 @@ The current schema uses these enum families:
 - `CapturedBy`
 
 ### Event enums
-- `EntityType` (includes `ytSearchTarget`, `ytSearchSnapshot`)
-- `EventType` (includes `YT_SEARCH_TARGET_CREATED`, `YT_SEARCH_SNAPSHOT_RECORDED`)
+- `EntityType` (includes `ytSearchTarget`, `ytSearchSnapshot`, `ga4PropertyTarget`, `ga4PageObservation`)
+- `EventType` (includes `YT_SEARCH_TARGET_CREATED`, `YT_SEARCH_SNAPSHOT_RECORDED`, `GA4_PROPERTY_TARGET_CREATED`, `GA4_PAGE_CAPTURE_RECORDED`)
 - `ActorType`
 
 ### Content graph enums
@@ -430,6 +472,9 @@ Project
  ├─ YtSearchTarget
  │   └─ YtSearchSnapshot
  │       └─ YtSearchElement
+ ├─ Ga4PropertyTarget
+ │   └─ Ga4PageObservation
+ │       └─ Ga4PageBreakdown
  ├─ CgSurface
  │   └─ CgSite
  │       └─ CgPage
@@ -453,3 +498,4 @@ Use this document when you need to:
 
 Do not use this document as a substitute for the real schema file.
 Use it as the architectural map that keeps humans and LLMs from getting lost.
+
