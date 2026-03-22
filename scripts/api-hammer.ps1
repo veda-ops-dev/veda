@@ -61,6 +61,7 @@ $_parseTargets = @(
     "$PSScriptRoot\hammer\hammer-youtube-read-surfaces.ps1"
     "$PSScriptRoot\hammer\hammer-ga4-owned-performance.ps1"
     "$PSScriptRoot\hammer\hammer-sc-owned-performance.ps1"
+    "$PSScriptRoot\hammer\hammer-serp-promotions.ps1"
 )
 foreach ($_pt in $_parseTargets) {
     $_tokens = $null
@@ -190,6 +191,7 @@ $entityId = $null
 . "$PSScriptRoot\hammer\hammer-youtube-read-surfaces.ps1"
 . "$PSScriptRoot\hammer\hammer-ga4-owned-performance.ps1"
 . "$PSScriptRoot\hammer\hammer-sc-owned-performance.ps1"
+. "$PSScriptRoot\hammer\hammer-serp-promotions.ps1"
 
 # ── Summary ────────────────────────────────────────────────────────────────────
 Write-Host ""

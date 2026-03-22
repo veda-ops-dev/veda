@@ -427,3 +427,58 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Freshness distribution computes buckets relative to snapshot `capturedAt`, not wall clock
 - Null `channelId` elements excluded from channel aggregation, counted separately
 - Null `observedPublishedAt` elements excluded from freshness buckets, counted separately
+
+## SERP Promotions v1 implementation-decision artifacts
+
+- New doc folder created: `docs/systems/veda/search-intelligence/`
+- This is the first successor doc set for search-intelligence surfaces that extend beyond the existing SIL registry entries
+- Three implementation-decision docs created:
+  - `docs/systems/veda/search-intelligence/serp-promotions-judgment.md` — pins four compute-on-read surfaces over existing `SERPSnapshot.rawPayload`: featured snippet owner, video carousel occupants, Reddit/forum presence, local pack presence
+  - `docs/systems/veda/search-intelligence/serp-promotions-hammer-story.md` — 35 test cases across 9 categories before route code exists
+  - `docs/systems/veda/search-intelligence/serp-promotions-implementation-plan.md` — bounded implementation sequence: pure library → single composite route → hammer → validation
+- Key design decisions:
+  - **No schema changes** — entirely compute-on-read over existing `rawPayload` JSON
+  - **No new tables, columns, enums, indexes, or migrations**
+  - **Single composite route** (`GET /api/seo/keyword-targets/:id/serp-promotions`) following the keyword-overview pattern
+  - **Pure library** (`src/lib/seo/serp-promotions.ts`) with no I/O, deterministic ordering
+  - Featured snippet owner: domain-level from payload `url`/`domain` fields; `present`, `absent`, or `present_unknown_owner`
+  - Video carousel: multi-occupant list, not fake single owner; no YouTube channel inference
+  - Forum presence: explicit allowlist (reddit, quora, stackexchange, stackoverflow); no heuristic classification
+  - Local pack: presence-only at v1; individual business listing extraction deferred
+  - History support via `snapshotLimit` param (1–20) for featured snippet, forum presence, and local pack; video carousel history deferred
+- Placement rule established: search-intelligence successor docs belong under `docs/systems/veda/search-intelligence/`
+- No application code written; no schema migration applied; no routes created
+- Lane is now in implementation-planning posture, ready for coding after doc acceptance
+
+## SERP Promotions v1 implementation complete
+
+- SERP Promotions v1 package is now implemented and validated in the clean repo
+- Added application code for:
+  - `src/lib/seo/serp-promotions.ts` — pure library, 5 exported functions, no I/O, deterministic ordering
+  - `src/app/api/seo/keyword-targets/[id]/serp-promotions/route.ts` — thin GET handler, project-scoped, read-only
+  - `scripts/hammer/hammer-serp-promotions.ps1` — 35 test cases across 9 categories, registered in coordinator
+- No schema changes — entirely compute-on-read over existing `SERPSnapshot.rawPayload`
+- Single composite route: `GET /api/seo/keyword-targets/:id/serp-promotions`
+- Query params: `snapshotLimit` (1–20, default 1), `windowDays` (1–365, optional)
+- Featured snippet: domain-level owner extraction with `present`/`absent`/`present_unknown_owner` honesty
+- Video carousel: multi-occupant list preserving rank order; no YouTube channel inference
+- Forum presence: explicit allowlist (reddit, quora, stackexchange, stackoverflow) with `.stackexchange.com` subdomain matching
+- Local pack: presence-only with rank; individual business listing extraction deferred
+- History support for featured snippet, forum presence, and local pack via `snapshotLimit`; video carousel history deferred
+- Snapshot lookup uses tuple-scoped matching (`projectId + query + locale + device`) — consistent with all existing SERP read surfaces; `SERPSnapshot` has no FK to `KeywordTarget`
+- Full coordinator baseline after implementation: **826 PASS / 0 FAIL / 8 SKIP**
+- SIL layer number not yet assigned; will be assigned when registry update is made
+- Lane status is now implementation complete and validated
+
+## Search-intelligence registry cleanup
+
+- `docs/architecture/architecture/veda/search-intelligence-layer.md` updated to register **Layer 25 - SERP Promotions**
+- Registry anchor pinned to:
+  - `src/lib/seo/serp-promotions.ts`
+  - `src/app/api/seo/keyword-targets/[id]/serp-promotions/route.ts`
+- This resolves the post-validation note that SERP Promotions had no assigned SIL layer number yet
+- PR stack remains ordered and mergeable:
+  - PR #1 `search-console-owned-performance-v1` -> `main`
+  - PR #2 `youtube-read-surfaces-v1` -> `search-console-owned-performance-v1`
+  - PR #3 `serp-promotions-v1` -> `youtube-read-surfaces-v1`
+- Recommended merge order is PR #1 -> PR #2 -> PR #3
