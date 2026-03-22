@@ -58,6 +58,7 @@ $_parseTargets = @(
     "$PSScriptRoot\hammer\hammer-w5-persistence.ps1"
     "$PSScriptRoot\hammer\hammer-source-capture.ps1"
     "$PSScriptRoot\hammer\hammer-youtube-y1.ps1"
+    "$PSScriptRoot\hammer\hammer-ga4-owned-performance.ps1"
 )
 foreach ($_pt in $_parseTargets) {
     $_tokens = $null
@@ -184,6 +185,7 @@ $entityId = $null
 . "$PSScriptRoot\hammer\hammer-w5-persistence.ps1"
 . "$PSScriptRoot\hammer\hammer-source-capture.ps1"
 . "$PSScriptRoot\hammer\hammer-youtube-y1.ps1"
+. "$PSScriptRoot\hammer\hammer-ga4-owned-performance.ps1"
 
 # ── Summary ────────────────────────────────────────────────────────────────────
 Write-Host ""

@@ -77,6 +77,8 @@ enum EntityType {
   vedaProject
   ytSearchTarget
   ytSearchSnapshot
+  ga4PropertyTarget
+  ga4PageObservation
 }
 
 // EventType — observatory-scoped audit events
@@ -99,6 +101,8 @@ enum EventType {
   CG_PAGE_ENTITY_CREATED
   YT_SEARCH_TARGET_CREATED
   YT_SEARCH_SNAPSHOT_RECORDED
+  GA4_PROPERTY_TARGET_CREATED
+  GA4_PAGE_CAPTURE_RECORDED
 }
 
 enum ActorType {
@@ -186,6 +190,10 @@ model Project {
   ytSearchTargets          YtSearchTarget[]
   ytSearchSnapshots        YtSearchSnapshot[]
   ytSearchElements         YtSearchElement[]
+  // GA4 Owned-Performance Observatory
+  ga4PropertyTargets       Ga4PropertyTarget[]
+  ga4PageObservations      Ga4PageObservation[]
+  ga4PageBreakdowns        Ga4PageBreakdown[]
 }
 
 // =============================================================================
@@ -648,3 +656,88 @@ model YtSearchElement {
   @@index([projectId, videoId])
   @@index([snapshotId])
 }
+
+// =============================================================================
+// GA4 Owned-Performance Observatory — v1 Observation Floor
+//
+// Three-table minimum shape per ga4-schema-judgment.md.
+// Post-click owned-performance observability only. No read routes at v1.
+//
+// Identity: hostName + pagePath + reportingDate
+// Replay boundary: captureRef
+// Breakdowns: subordinate slices (device, manual attribution)
+// =============================================================================
+
+// Ga4PropertyTarget — Governance record for a project-scoped GA4 property.
+// Declares which property and canonical hostname a project observes.
+model Ga4PropertyTarget {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId        String   @db.Uuid
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  propertyId       String
+  canonicalHostName String
+  displayName      String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  observations     Ga4PageObservation[]
+
+  @@unique([projectId, propertyId, canonicalHostName])
+  @@index([projectId])
+}
+
+// Ga4PageObservation — Immutable page-level daily observation row.
+// Base identity: project + target + hostName + pagePath + reportingDate + captureRef
+model Ga4PageObservation {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String   @db.Uuid
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  ga4PropertyTargetId String   @db.Uuid
+  ga4PropertyTarget   Ga4PropertyTarget @relation(fields: [ga4PropertyTargetId], references: [id], onDelete: Restrict)
+  captureRef          String   @db.VarChar(255)
+  hostName            String
+  pagePath            String
+  reportingDate       String
+  capturedAt          DateTime
+  sessions            Int
+  engagedSessions     Int
+  activeUsers         Int
+  rawPayload          Json
+  createdAt           DateTime @default(now())
+
+  breakdowns          Ga4PageBreakdown[]
+
+  @@unique([projectId, ga4PropertyTargetId, hostName, pagePath, reportingDate, captureRef])
+  @@index([projectId, reportingDate])
+  @@index([projectId, hostName, pagePath, reportingDate])
+  @@index([ga4PropertyTargetId, capturedAt])
+  @@index([projectId, ga4PropertyTargetId, reportingDate])
+}
+
+// Ga4PageBreakdown — Optional subordinate dimension-slice row linked to a base observation.
+// breakdownKind is a plain string (not enum) to avoid migration churn.
+// breakdownSignature provides stable uniqueness without nullable-column swamp.
+model Ga4PageBreakdown {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId                String   @db.Uuid
+  project                  Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  ga4PageObservationId     String   @db.Uuid
+  ga4PageObservation       Ga4PageObservation @relation(fields: [ga4PageObservationId], references: [id], onDelete: Cascade)
+  breakdownKind            String
+  breakdownSignature       String
+  deviceCategory           String?
+  sessionManualSource      String?
+  sessionManualMedium      String?
+  sessionManualCampaignName String?
+  sessions                 Int
+  engagedSessions          Int
+  activeUsers              Int
+  rawPayload               Json
+  createdAt                DateTime @default(now())
+
+  @@unique([ga4PageObservationId, breakdownKind, breakdownSignature])
+  @@index([projectId])
+  @@index([ga4PageObservationId])
+}
+

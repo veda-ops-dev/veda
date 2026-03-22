@@ -275,3 +275,48 @@ These rules are part of the VEDA system invariants and must be preserved across 
   - `y1-implementation-plan.md` — step statuses updated to reflect completed implementation and playlist pass
 - Grounded ideas extraction update: `channelId` nullable caveat upgraded from "low-risk" to "confirmed by live evidence"
 - Working artifacts NOT committed: `scripts/yt-playlist-raw.json`, `scripts/yt-playlist-pass-results.json`, `scripts/yt-inspect.ps1`, `scripts/yt-payload-inspect.mjs`
+
+## GA4 proving surface findings
+
+- Added `docs/systems/veda/owned-performance/ga4-proving-surface-findings.md`
+- Records first live-property confirmation from the bounded `vedaops.dev` GA4 proving surface
+- Confirmed truths recorded:
+  - production GA4 collection is live on `https://www.vedaops.dev/`
+  - route-level tracking works in production for `/`, `/about`, `/contact`
+  - `pagePath` is clean on the proving surface so far
+- This note does **not** authorize schema or routes; API metadata/compatibility, hostname reality, and source/medium usefulness remain open
+- Placement rule followed: working findings note added under `docs/systems/veda/owned-performance/` only
+
+## GA4 API proving pass - first real-property slice
+
+- `ga4-proving-surface-findings.md` updated after the first successful GA4 Data API pass
+- API-confirmed hostname reality:
+  - `www.vedaops.dev` for live production traffic
+  - `localhost` for prior local proving traffic
+  - no Vercel preview hostname appeared in the first API slice
+- API-confirmed manual session attribution rows:
+  - `test / manual / ga4_proving_clean`
+  - `test / manual / ga4_proving`
+- The GA4 UI remained misleading on this tiny property (`(not set)`), so API truth now outranks UI interpretation for hostname/manual attribution questions
+- Metadata and first compatibility slice confirmed for:
+  - dimensions: `hostName`, `pagePath`, `date`, `sessionManualSource`, `sessionManualMedium`, `sessionManualCampaignName`
+  - metrics: `sessions`, `engagedSessions`, `activeUsers`
+- Lane remains pre-schema, but no longer blocked by pure API uncertainty
+
+## GA4 owned-performance implementation-decision artifacts
+
+- Added `docs/systems/veda/owned-performance/ga4-schema-judgment.md`
+- Added `docs/systems/veda/owned-performance/ga4-hammer-story.md`
+- Added `docs/systems/veda/owned-performance/ga4-implementation-plan.md`
+- Schema judgment pins the three-table minimum shape:
+  - `Ga4PropertyTarget`
+  - `Ga4PageObservation`
+  - `Ga4PageBreakdown`
+- First API-backed judgment established:
+  - `hostName + pagePath + reportingDate` is the v1 floor
+  - `sessions`, `engagedSessions`, `activeUsers` are the base metric trio
+  - `deviceCategory` is a justified breakdown dimension
+  - manual session attribution is preserved as a subordinate breakdown, not the base identity
+- Hammer story now defines the v1 validation floor before code exists
+- Implementation plan now defines the straight-line sequence from schema to hammer validation
+- Lane is now in implementation-planning posture, not just doctrine/proving posture

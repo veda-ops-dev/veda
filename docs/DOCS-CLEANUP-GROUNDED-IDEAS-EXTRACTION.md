@@ -1778,3 +1778,77 @@ New docs created:
 - Playlist verification pass complete — `channelId` confirmed nullable by design
 - SCHEMA-REFERENCE.md updated with YouTube Search Observatory section
 - Next priorities: read routes for YouTube observation data, then batch ingest capability
+
+## GA4 Proving Surface Findings
+
+### Resolution summary
+
+The owned-performance lane now has a real live-property proving surface at `https://www.vedaops.dev/`. Production GA4 collection is confirmed live, and route-level tracking is confirmed for `/`, `/about`, and `/contact`. This moves the lane past abstract doctrine-only posture, but not yet to schema/route judgment.
+
+### Grounded ideas preserved
+- A bounded proving surface is enough to narrow uncertainty before wider GA4 implementation
+- Clean live `pagePath` values on a small multi-route site are meaningful evidence for route-level observability posture
+- Production route tracking must be proven on a real site before schema decisions are treated as trustworthy
+- The proving surface is valuable because it is controlled, not because it is high-volume
+- Hostname reality, API metadata, and source/medium usefulness still need explicit confirmation before schema judgment
+
+### Ideas explicitly rejected
+- Treating live route tracking proof as permission to skip API/metadata validation
+- Treating a tiny proving property as evidence that all future project properties will behave the same way
+- Jumping from live GA confirmation straight into schema or routes
+
+### Active direction
+- Continue the proving pass with controlled traffic shapes and hostname/source inspection
+- Execute the GA4 Data API / Metadata API checks from `ga4-research-brief.md`
+- Only then decide whether `ga4-schema-judgment.md`, `ga4-hammer-story.md`, and `ga4-implementation-plan.md` are justified
+
+## GA4 API Proving Pass - First Real Property Slice
+
+### Resolution summary
+
+The first successful GA4 Data API pass moved the owned-performance lane past pure API uncertainty. On the proving property, the API confirmed both live production hostname reality (`www.vedaops.dev`) and prior local proving hostname reality (`localhost`). It also confirmed that manual UTM attribution is recoverable through the API even when the GA4 UI still shows `(not set)` on this tiny property.
+
+### Grounded ideas preserved
+- For this lane, the GA4 Data API is a more trustworthy truth surface than the GA4 UI when the property is tiny and fresh
+- Hostname/environment separation is real and must be modeled honestly: production hostname and localhost proving traffic are distinct surfaces
+- Manual session attribution is queryable through `sessionManualSource`, `sessionManualMedium`, and `sessionManualCampaignName`
+- Early proving should distinguish between UI ambiguity and API-confirmed truth instead of treating the UI as final authority
+- The lane is not yet at schema authority, but API access is no longer a blocking unknown
+
+### Ideas explicitly rejected
+- Treating `(not set)` in the GA4 UI as proof that manual attribution failed completely
+- Treating localhost and production hostnames as one fuzzy identity surface
+- Continuing to rely on UI screenshot archaeology once the API can answer the question directly
+
+### Active direction
+- Expand the bounded API pass slightly, then decide whether GA4 is ready for schema judgment, hammer story, and implementation plan
+
+## GA4 Owned-Performance Implementation-Decision Artifacts
+
+### Resolution summary
+
+The owned-performance lane now has the three implementation-decision artifacts needed to move from proving/API validation into coding posture:
+- `ga4-schema-judgment.md`
+- `ga4-hammer-story.md`
+- `ga4-implementation-plan.md`
+
+The schema judgment is now pinned around a narrow page/day/host observation floor, with device and manual attribution preserved as subordinate breakdowns instead of polluting the base identity.
+
+### Grounded ideas preserved
+- `hostName + pagePath + reportingDate` is the correct v1 base identity posture
+- `sessions`, `engagedSessions`, and `activeUsers` are the justified base metric trio
+- hostname/environment separation is real and must remain explicit (`www.vedaops.dev` vs `localhost`)
+- device category is compatible enough to keep as a breakdown surface
+- manual session attribution is real but still mixed with `(not set)`, so it belongs in a subordinate breakdown surface
+- the correct GA4 implementation sequence is schema -> normalizer -> request schema -> ingest route -> fixtures -> hammer -> build/validation
+
+### Ideas explicitly rejected
+- making source/campaign part of the base uniqueness identity
+- merging localhost proving traffic into the canonical production host
+- designing read routes before the write floor is hammer-valid
+- broad analytics/dashboard ambition in the first coding pass
+
+### Active direction
+- implement the GA4 observation floor per the new schema judgment, hammer story, and implementation plan
+- keep the first coding pass narrow and operator-triggered
+- defer read routes until the write floor is hammer-valid
