@@ -440,3 +440,30 @@ The LLM observatory lane has been defined as a docs-only prep pass. Three artifa
 - Capture and inspect first live payload from Search Mentions endpoint
 - Truth-sync judgment doc against actual payload shape (resolve all PROVISIONAL markers)
 - Then follow the bounded implementation sequence: schema → normalizer → ingest → read surfaces → hammer → validation
+
+## Search Console Read Surfaces v1 Decision Artifacts
+
+### Resolution summary
+
+The Search Console lane now has a bounded performance read package scoped over existing `ScPageObservation` data. The honest v1 shape is two compute-on-read surfaces: a property performance overview and a page performance history surface. No schema changes are required, and replay lineage must be neutralized by latest-capture dedup before any aggregate totals are computed.
+
+### Grounded ideas preserved
+- the performance read layer belongs over `ScPageObservation`, not `ScUrlInspection`
+- the right v1 shape is property overview plus page history, not a broad analytics blob
+- Search Console CTR must be derived from total clicks / total impressions, not averaged blindly across rows
+- Search Console position must be impression-weighted, not averaged blindly across rows
+- full URL page identity should stay preserved exactly as stored
+- latest-capture dedup is required to prevent replay inflation
+
+### Ideas explicitly rejected
+- query-level read surfaces in v1
+- device/country/searchAppearance read surfaces in v1
+- hourly reads
+- dashboard-product scope
+- GA4 x Search Console merged truth in the read layer
+- schema expansion before existing page/day truth is fully exploited
+
+### Active direction
+- implement the two bounded read surfaces first
+- validate them with a separate hammer module
+- consider broader Search Console read work only after the page/day read layer is green and genuinely insufficient

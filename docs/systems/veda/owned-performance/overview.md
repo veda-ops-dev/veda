@@ -52,6 +52,9 @@ The following owned-performance lane docs are subordinate to this doc:
 - `docs/systems/veda/owned-performance/ga4-read-surfaces-judgment.md`
 - `docs/systems/veda/owned-performance/ga4-read-surfaces-hammer-story.md`
 - `docs/systems/veda/owned-performance/ga4-read-surfaces-implementation-plan.md`
+- `docs/systems/veda/owned-performance/search-console-read-surfaces-judgment.md`
+- `docs/systems/veda/owned-performance/search-console-read-surfaces-hammer-story.md`
+- `docs/systems/veda/owned-performance/search-console-read-surfaces-implementation-plan.md`
 
 ---
 
@@ -258,3 +261,4 @@ Do not let:
 crawl back into VEDA through the owned-performance lane.
 
 This surface should remain boring, observational, and testable.
+

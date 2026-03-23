@@ -582,3 +582,19 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Full coordinator baseline after implementation: **916 PASS / 0 FAIL / 11 SKIP**
 - Standalone module baseline: **40 PASS / 0 FAIL / 0 SKIP**
 - Lane status is now implementation complete and validated
+
+## Search Console Read Surfaces v1 implementation-decision artifacts
+
+- Three implementation-decision docs created under `docs/systems/veda/owned-performance/`:
+  - `search-console-read-surfaces-judgment.md` - pins two compute-on-read surfaces over existing `ScPageObservation` data: property performance overview and page performance history
+  - `search-console-read-surfaces-hammer-story.md` - bounded local validation plan for overview, history, dedup, ordering, malformed input, isolation, and source honesty
+  - `search-console-read-surfaces-implementation-plan.md` - straight-line implementation sequence: pure library -> routes -> hammer -> validation -> truth-sync
+- Key design decisions:
+  - **No schema changes** - entirely compute-on-read over existing `ScPropertyTarget` and `ScPageObservation`
+  - **Two routes** following the owned-performance target route family pattern
+  - **Latest-capture dedup** per `(page, reportingDate)` inside one target
+  - **Aggregation honesty** - CTR derived from totals, position impression-weighted
+  - **Full URL identity preserved** for page history and top-pages output
+- Deferred: query-level reads, device/country/searchAppearance reads, hourly reads, dashboard behavior, cross-lane comparisons, MCP/VS Code integration
+- No application code written yet
+- Lane is now in implementation-planning posture, ready for coding after doc review
