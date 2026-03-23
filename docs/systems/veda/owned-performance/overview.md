@@ -49,6 +49,9 @@ The following owned-performance lane docs are subordinate to this doc:
 - `docs/systems/veda/owned-performance/search-console-schema-judgment.md`
 - `docs/systems/veda/owned-performance/search-console-hammer-story.md`
 - `docs/systems/veda/owned-performance/search-console-implementation-plan.md`
+- `docs/systems/veda/owned-performance/ga4-read-surfaces-judgment.md`
+- `docs/systems/veda/owned-performance/ga4-read-surfaces-hammer-story.md`
+- `docs/systems/veda/owned-performance/ga4-read-surfaces-implementation-plan.md`
 
 ---
 

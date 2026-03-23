@@ -223,6 +223,61 @@ Core model:
 This exists for small, intentional observability-relevant configuration.
 It must not become a junk drawer for arbitrary application state.
 
+### 6. YouTube search observatory
+
+This observatory records observed YouTube search results for project-scoped keyword targets.
+
+Core models include:
+- `YtSearchTarget`
+- `YtSearchSnapshot`
+- `YtSearchElement`
+
+This domain answers questions like:
+- what YouTube search queries is the project observing?
+- what results appeared for those queries at a given point in time?
+- how are YouTube SERP positions changing over time?
+- what content types (videos, channels, playlists) appear for observed queries?
+
+Primary supporting docs:
+- `docs/systems/veda/youtube-observatory/y1-implementation-plan.md`
+- `docs/architecture/architecture/veda/SCHEMA-REFERENCE.md` (Section 5)
+
+### 7. GA4 owned-performance observatory
+
+This observatory records observed Google Analytics 4 performance data for project-owned properties.
+
+Core models include:
+- `Ga4PropertyTarget`
+- `Ga4PageObservation`
+- `Ga4PageBreakdown`
+
+This domain answers questions like:
+- what GA4 properties is the project tracking?
+- what page-level performance has been observed?
+- how do performance breakdowns (by dimension) look for observed pages?
+- how is traffic and engagement changing over time?
+
+Primary supporting docs:
+- `docs/architecture/architecture/veda/SCHEMA-REFERENCE.md` (Section 6)
+
+### 8. Search Console owned-performance observatory
+
+This observatory records observed Google Search Console performance data for project-owned properties.
+
+Core models include:
+- `ScPropertyTarget`
+- `ScPageObservation`
+- `ScUrlInspection`
+
+This domain answers questions like:
+- what Search Console properties is the project tracking?
+- what page-level search performance (clicks, impressions, CTR, position) has been observed?
+- what is the indexation and inspection status of observed URLs?
+- how is search visibility changing over time?
+
+Primary supporting docs:
+- `docs/architecture/architecture/veda/SCHEMA-REFERENCE.md` (Section 7)
+
 ---
 
 ## How Active Observatories Relate
@@ -240,6 +295,15 @@ Records structural state of content surfaces as observed graph objects.
 
 ### Event ledger
 Records meaningful observatory state change history.
+
+### YouTube search
+Records observed YouTube SERP results for project-scoped keyword targets over time.
+
+### GA4 owned-performance
+Records observed Google Analytics 4 traffic and engagement data for project-owned properties.
+
+### Search Console owned-performance
+Records observed Google Search Console search performance and indexation data for project-owned properties.
 
 Together they allow VEDA to build richer interpretation later without confusing evidence, governance, structure, and audit history.
 
@@ -351,6 +415,15 @@ Project
  │           ├─ CgPageEntity -> CgEntity
  │           ├─ CgInternalLink
  │           └─ CgSchemaUsage
+ ├─ YtSearchTarget
+ │   └─ YtSearchSnapshot
+ │       └─ YtSearchElement
+ ├─ Ga4PropertyTarget
+ │   └─ Ga4PageObservation
+ │       └─ Ga4PageBreakdown
+ ├─ ScPropertyTarget
+ │   ├─ ScPageObservation
+ │   └─ ScUrlInspection
  └─ SystemConfig (global exception)
 ```
 
