@@ -1,5 +1,7 @@
 # dependencies
 /node_modules
+/extensions/veda-vscode/node_modules/
+/mcp/server/node_modules/
 
 # next.js
 /.next/
@@ -8,6 +10,8 @@
 # vscode extension build artifacts
 vscode-extension/node_modules/
 vscode-extension/out/
+/extensions/veda-vscode/out/
+/mcp/server/dist/
 
 # environment variables
 .env*

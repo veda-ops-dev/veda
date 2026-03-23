@@ -125,6 +125,16 @@ VEDA may provide:
 - read-only evidence-backed proposals where they belong with observation
 - project-scoped signals that help explain what is happening
 
+Inside the extension, the VEDA portion remains governed by:
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
+
+That means VEDA in VS Code should:
+- expose observational truth
+- support bounded inspection
+- preserve evidence and scope honesty
+- inform repo work without becoming planning or execution authority
+
 VEDA does not own local file edits just because its diagnostics informed them.
 
 ### V Forge
@@ -219,6 +229,20 @@ No haunted auto-apply nonsense.
 
 ---
 
+## The Extension Gate
+
+Before adding or promoting a VS Code surface that touches repo-native workflow, ask:
+
+1. Is it observational rather than planning or execution?
+2. Does it improve repo-native operator continuity?
+3. Does it belong to VEDA, not Project V or V Forge?
+4. Can it remain read-only, evidence-first, and bounded?
+5. Does it improve the workflow, or just make the extension look busier?
+
+This gate applies across all major VS Code successor docs.
+
+---
+
 ## Why VS Code Still Matters
 
 A clean operator-surface architecture does not mean every workflow should be forced into web UI.
@@ -271,6 +295,8 @@ classify -> document -> design successor -> implement
 
 This document should be read with:
 - `docs/systems/operator-surfaces/overview.md`
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
 - `docs/systems/operator-surfaces/vscode/operator-gap-map.md`
 - `docs/systems/operator-surfaces/mcp/overview.md`
 - `docs/architecture/V_ECOSYSTEM.md`
@@ -280,4 +306,3 @@ This document should be read with:
 
 `docs/archive/post-wave2-cleanup/VEDA-REPO-NATIVE-WORKFLOW.md` remains useful as grounded historical input for the workflow shape.
 It is not active authority by itself.
-

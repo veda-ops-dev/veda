@@ -63,6 +63,8 @@ This document should track gaps such as:
 - proposal visibility gaps
 - continuity gaps between related operator surfaces
 - naming and discoverability problems that make good capabilities feel hidden
+- missing evidence/source visibility
+- places where the VEDA portion is not clearly distinguished from future Project V or V Forge concerns
 
 This document should **not** become:
 - a panel inventory
@@ -112,7 +114,7 @@ Examples:
 Examples:
 - a diagnostic is visible but the next action is not
 - the operator can see a panel but not why it matters
-- a workflow stops at “here is state” instead of “here is the next valid move”
+- a workflow stops at “here is state” instead of “here is the next useful inspect move”
 
 ### Discoverability
 Examples:
@@ -130,6 +132,18 @@ Examples:
 - switching environments is possible but poorly contextualized
 - local/server status is unclear
 - operators cannot tell emptiness from connectivity failure
+
+### Evidence and honesty
+Examples:
+- a surface does not clearly identify its route/source
+- a bounded surface does not disclose its limits
+- the operator cannot tell what object or time window is being inspected
+
+### Boundary clarity
+Examples:
+- a VEDA surface starts to imply planning authority
+- a VEDA surface starts to imply execution authority
+- future Project V / V Forge seams are not clearly reserved
 
 ---
 
@@ -153,7 +167,7 @@ It is where the gap is placed so future work does not drift.
 Each gap entry should identify:
 - the operator pain in plain language
 - the likely surface where the issue appears
-- whether it is a continuity, discoverability, recovery, proposal, or environment issue
+- whether it is a continuity, discoverability, recovery, proposal, environment, evidence, or boundary issue
 - current status: missing / partial / mitigated / legacy-only
 - whether a future successor surface should carry the fix
 
@@ -170,14 +184,63 @@ Each entry should avoid:
 The current high-value themes worth preserving from the legacy VS Code evidence are:
 - first-run and no-project recovery
 - environment clarity and reachability explanation
-- `Project Context`-style next-valid-action guidance
-- continuity from diagnostics to the next useful surface
+- continuity from watch surfaces to the next useful inspect surface
+- evidence/source visibility in rendered surfaces
 - proposal visibility in the operator loop
-- better discoverability for Page Command Center-like destinations
+- better discoverability for page-aware inspect destinations
 - empty states that teach purpose, not just absence
+- clear separation between VEDA observatory surfaces and future Project V / V Forge seams
 
 These are the enduring lessons.
 The exact legacy implementation shell is not.
+
+---
+
+## Current Successor Gaps Worth Tracking
+
+### Gap: no explicit VEDA surface boundary in the extension docs
+- Category: boundary clarity
+- Status: mitigated by successor docs
+- Fix attachment: `docs/systems/operator-surfaces/vscode/veda-surface.md`
+
+### Gap: no frozen extension information architecture
+- Category: continuity / discoverability
+- Status: mitigated by successor docs
+- Fix attachment: `docs/systems/operator-surfaces/vscode/information-architecture.md`
+
+### Gap: manual UUID fallback is still awkward
+- Category: continuity / discoverability
+- Status: partial
+- Fix attachment: successor command design and future inspect-flow improvements
+
+### Gap: source/evidence visibility is not yet consistently strong
+- Category: evidence and honesty
+- Status: partial
+- Fix attachment: extension rendering rules and panel truth-sync
+
+### Gap: page-aware inspect continuity is absent
+- Category: continuity
+- Status: missing
+- Fix attachment: later page/route-aware successor work
+
+### Gap: richer owned-performance inspect surfaces are deferred
+- Category: continuity / discoverability
+- Status: intentionally deferred
+- Fix attachment: later bounded VEDA inspect phase, not current coding target
+
+---
+
+## The Extension Gate
+
+Before turning a gap into extension work, ask:
+
+1. Is the proposed fix observational rather than planning/execution?
+2. Does it improve repo-native operator continuity?
+3. Does it belong to VEDA, not Project V or V Forge?
+4. Can it remain read-only, evidence-first, and bounded?
+5. Does it solve a real operator pain instead of just adding more surface area?
+
+If the answer to any of these is no, the gap should not become extension work yet.
 
 ---
 
@@ -197,6 +260,8 @@ It does not crown the old solution.
 ## Related Docs
 
 This document should be read with:
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
 - `docs/systems/operator-surfaces/overview.md`
 - `docs/ROADMAP.md`
 - `docs/VSCODE-EXTENSION-SPEC.md`
@@ -206,4 +271,3 @@ This document should be read with:
 
 `docs/archive/post-wave2-cleanup/VEDA-VSCODE-OPERATOR-GAP-MAP.md` remains useful as grounded historical input for gap categories and legacy examples.
 It is not active authority by itself.
-

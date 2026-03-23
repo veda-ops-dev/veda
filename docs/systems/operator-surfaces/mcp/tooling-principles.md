@@ -191,6 +191,7 @@ A tool that cannot be explained or tested cleanly is probably overreaching.
 In the current repo phase, MCP tooling should prioritize:
 - VEDA observatory read surfaces
 - Search Intelligence Layer read surfaces
+- Owned Performance read surfaces (Search Console, GA4)
 - project-scoped diagnostics
 - operator briefing and reasoning surfaces that remain read-only
 - bounded proposal visibility

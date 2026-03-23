@@ -148,6 +148,20 @@ The exact shape may evolve, but the principle is the same:
 - the editor does not compute the diagnosis
 - the surface retrieves it and renders it clearly
 
+### E. VEDA portion remains observatory-only
+
+Inside the Phase 1 successor surface, the VEDA portion must remain an observatory surface.
+It may expose bounded observational truth, evidence-backed diagnostics, and read-only observatory summaries that help the operator do repo-native work.
+
+It may not become:
+- planning authority
+- next-valid-action authority
+- sequencing/orchestration authority
+- execution or publishing state
+- mutation/apply workflow
+
+Those concerns belong elsewhere in the ecosystem.
+
 ---
 
 ## Out of Scope for Phase 1
@@ -249,6 +263,20 @@ Propose -> Review -> Apply
 
 ---
 
+## The Extension Gate
+
+Before adding or promoting a surface inside the successor extension, ask:
+
+1. Is it observational rather than planning or execution?
+2. Does it improve repo-native operator continuity?
+3. Does it belong to VEDA, not Project V or V Forge?
+4. Can it remain read-only, evidence-first, and bounded?
+5. Does it improve the surface, or just make it look busier?
+
+This gate applies to all major VS Code successor docs and should be treated as a standing anti-drift check.
+
+---
+
 ## Relationship to Other Surfaces
 
 The successor VS Code Phase 1 surface should complement, not replace:
@@ -279,6 +307,8 @@ Phase 1 is successful when all of the following are true:
 
 This document should be read with:
 - `docs/systems/operator-surfaces/overview.md`
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
 - `docs/systems/operator-surfaces/vscode/operator-gap-map.md`
 - `docs/systems/operator-surfaces/vscode/repo-native-workflow.md`
 - `docs/VSCODE-EXTENSION-SPEC.md`
@@ -305,6 +335,6 @@ It should:
 - stay read-first
 - keep ownership explicit
 - preserve diff-based human review
+- keep the VEDA portion observatory-only
 
 If it starts trying to be a whole ecosystem operating system in editor clothing, Phase 1 has already wandered off into the swamp.
-

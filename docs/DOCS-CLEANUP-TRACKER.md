@@ -598,3 +598,15 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Deferred: query-level reads, device/country/searchAppearance reads, hourly reads, dashboard behavior, cross-lane comparisons, MCP/VS Code integration
 - No application code written yet
 - Lane is now in implementation-planning posture, ready for coding after doc review
+
+## VS Code successor boundary / IA truth-sync
+
+- Added docs/systems/operator-surfaces/vscode/veda-surface.md
+- Added docs/systems/operator-surfaces/vscode/information-architecture.md
+- Both docs are active successor docs and now govern what the VEDA portion of the extension is and how the current extension surface is structured
+- Added a standing extension gate to all major VS Code successor docs (eda-surface.md, information-architecture.md, phase-1-spec.md, oadmap.md, epo-native-workflow.md, operator-gap-map.md)
+- Gate rule preserved: do not add a VS Code surface unless it is observational, helps repo-native work, belongs to VEDA rather than Project V / V Forge, stays read-only/evidence-first/bounded, and improves continuity instead of just making the extension busier
+- Updated active successor docs to remove broken dependencies on absent legacy clean-repo files (docs/VSCODE-EXTENSION-SPEC.md, docs/VSCODE-EXTENSION-LIFECYCLE-UX.md, docs/First-run operator journey.md, archived post-wave2 cleanup refs)
+- Historical VS Code materials are now treated as optional recovered input only; active successor docs no longer depend on absent files
+- xtensions/veda-vscode/README.md truth-synced to the governed successor surface shape: watch = Project Investigation Summary + SERP Weather, inspect = Keyword Overview, Keyword Volatility retained as secondary fallback
+- docs/ROADMAP.md truth-synced so the VS Code operator surface foundation now points at the governed VEDA boundary / information architecture instead of stale surface counts

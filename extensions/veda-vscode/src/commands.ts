@@ -1,15 +1,20 @@
 /**
  * commands.ts — VEDA operator surface commands.
  *
- * Commands:
+ * Commands (primary first, secondary last):
  * - veda.selectEnvironment — Switch active API environment
  * - veda.selectProject — Select active project from the API
- * - veda.showSerpWeather — Project-level SERP weather summary (Phase 1 surface C)
- * - veda.showKeywordVolatility — Focused keyword volatility diagnostic (Phase 1 surface D)
- * - veda.showKeywordOverview — Keyword picker → keyword overview diagnostic (Phase 1 surface E)
- * - veda.showProjectInvestigation — Project-level volatility investigation summary (Phase 1 surface F)
+ * - veda.showProjectInvestigation — Project-level investigation summary (primary watch)
+ * - veda.showSerpWeather — Project-level SERP weather summary (primary watch)
+ * - veda.showKeywordOverview — Keyword picker → keyword overview (primary inspect)
+ * - veda.showKeywordVolatility — Focused keyword volatility (secondary/fallback)
  *
  * All commands are read-only. No mutations. No local business logic.
+ *
+ * Evidence rules (per information-architecture.md):
+ * - Every panel shows environment, project, source route
+ * - Every inspect panel shows target identity where applicable
+ * - Scope honesty: bounded, window, or partial disclosures explicit
  */
 
 import * as vscode from "vscode";
@@ -20,9 +25,31 @@ import {
   setActiveEnvironment,
   getActiveProject,
   setActiveProject,
+  getTransportMeta,
   type VedaEnvironment,
   type VedaProject,
 } from "./state";
+
+// ── Evidence Helpers ─────────────────────────────────────────────────────────
+
+function evidenceContext(): string {
+  const env = getActiveEnvironment();
+  const project = getActiveProject();
+  const meta = getTransportMeta();
+  const freshness = meta.lastSuccessAt
+    ? `Last read: ${meta.lastSuccessAt}`
+    : "No successful reads yet";
+  const reachability = meta.reachable === null
+    ? "No contact"
+    : meta.reachable
+      ? "Reachable"
+      : `Unreachable — ${meta.lastErrorMessage ?? "unknown error"}`;
+  return `<p class="context">Environment: ${escHtml(env?.name ?? "unknown")} · Project: ${escHtml(project?.name ?? "none")} · ${escHtml(reachability)} · ${escHtml(freshness)}</p>`;
+}
+
+function evidenceFooter(source: string, extra?: string): string {
+  return `<p class="meta">Source: ${escHtml(source)}${extra ? " · " + escHtml(extra) : ""}</p>`;
+}
 
 // ── Environment Selection ────────────────────────────────────────────────────
 
@@ -90,7 +117,124 @@ export async function selectProject(): Promise<void> {
   }
 }
 
-// ── SERP Weather (Project-Level Read Surface) ────────────────────────────────
+// ── Project Investigation Summary (Primary Watch) ────────────────────────────
+//
+// Calls GET /api/seo/volatility-summary?windowDays=7
+// Renders bounded read-only project-level investigation summary.
+// No client-side recomputation.
+
+interface VolatilitySummary {
+  windowDays: number | null;
+  alertThreshold: number;
+  alertKeywordCount: number;
+  alertRatio: number;
+  keywordCount: number;
+  activeKeywordCount: number;
+  averageVolatility: number;
+  maxVolatility: number;
+  highVolatilityCount: number;
+  mediumVolatilityCount: number;
+  lowVolatilityCount: number;
+  stableCount: number;
+  preliminaryCount: number;
+  developingCount: number;
+  stableCountByMaturity: number;
+  weightedProjectVolatilityScore: number;
+  volatilityConcentrationRatio: number | null;
+  top3RiskKeywords: Array<{
+    keywordTargetId: string;
+    query: string;
+    volatilityScore: number;
+    volatilityRegime: string;
+    volatilityMaturity: string;
+    exceedsThreshold: boolean;
+  }>;
+}
+
+export async function showProjectInvestigation(): Promise<void> {
+  const project = getActiveProject();
+  if (!project) {
+    vscode.window.showWarningMessage("VEDA: Select a project first (VEDA: Select Project).");
+    return;
+  }
+
+  const result = await apiGet<VolatilitySummary>(
+    "/api/seo/volatility-summary?windowDays=7"
+  );
+
+  if (!result.ok || !result.data) {
+    vscode.window.showErrorMessage(`VEDA: Project investigation failed — ${result.error}`);
+    return;
+  }
+
+  const d = result.data;
+  const panel = vscode.window.createWebviewPanel(
+    "vedaProjectInvestigation",
+    `Investigation — ${project.name}`,
+    vscode.ViewColumn.Beside,
+    { enableScripts: false }
+  );
+
+  const top3Html = d.top3RiskKeywords.length > 0
+    ? `<table>
+        <tr><th>Query</th><th>Score</th><th>Regime</th><th>Maturity</th><th>Alert</th></tr>
+        ${d.top3RiskKeywords.map((k) =>
+          `<tr>
+            <td>${escHtml(k.query)}</td>
+            <td>${k.volatilityScore}</td>
+            <td>${escHtml(k.volatilityRegime)}</td>
+            <td>${escHtml(k.volatilityMaturity)}</td>
+            <td>${k.exceedsThreshold ? "⚠" : "—"}</td>
+          </tr>`
+        ).join("")}
+       </table>`
+    : "<p>No active risk keywords.</p>";
+
+  panel.webview.html = renderHtml(
+    `Project Investigation — ${escHtml(project.name)}`,
+    `${evidenceContext()}
+
+     <h2>Project Summary</h2>
+     <table>
+       <tr><th>Window</th><td>${d.windowDays ?? "all time"} days</td></tr>
+       <tr><th>Keywords (total)</th><td>${d.keywordCount}</td></tr>
+       <tr><th>Keywords (active)</th><td>${d.activeKeywordCount}</td></tr>
+       <tr><th>Average Volatility</th><td>${d.averageVolatility}</td></tr>
+       <tr><th>Max Volatility</th><td>${d.maxVolatility}</td></tr>
+       <tr><th>Weighted Score</th><td>${d.weightedProjectVolatilityScore}</td></tr>
+     </table>
+
+     <h2>Volatility Distribution</h2>
+     <table>
+       <tr><th>High (≥60)</th><td>${d.highVolatilityCount}</td></tr>
+       <tr><th>Medium (≥30)</th><td>${d.mediumVolatilityCount}</td></tr>
+       <tr><th>Low (≥1)</th><td>${d.lowVolatilityCount}</td></tr>
+       <tr><th>Stable (0)</th><td>${d.stableCount}</td></tr>
+     </table>
+
+     <h2>Maturity Distribution</h2>
+     <table>
+       <tr><th>Preliminary</th><td>${d.preliminaryCount}</td></tr>
+       <tr><th>Developing</th><td>${d.developingCount}</td></tr>
+       <tr><th>Stable</th><td>${d.stableCountByMaturity}</td></tr>
+     </table>
+
+     <h2>Alerts</h2>
+     <table>
+       <tr><th>Alert Threshold</th><td>${d.alertThreshold}</td></tr>
+       <tr><th>Alert Keywords</th><td>${d.alertKeywordCount}</td></tr>
+       <tr><th>Alert Ratio</th><td>${d.alertRatio}</td></tr>
+       <tr><th>Concentration Ratio</th><td>${d.volatilityConcentrationRatio ?? "—"}</td></tr>
+     </table>
+
+     <h2>Top 3 Risk Keywords</h2>
+     ${top3Html}
+
+     ${evidenceFooter("GET /api/seo/volatility-summary?windowDays=7")}`
+  );
+}
+
+// ── SERP Weather (Primary Watch) ─────────────────────────────────────────────
 
 interface SerpWeatherSummary {
   projectId: string;
@@ -113,7 +257,6 @@ export async function showSerpWeather(): Promise<void> {
     return;
   }
 
-  const env = getActiveEnvironment();
   const result = await apiGet<SerpWeatherSummary>(
     "/api/seo/serp-disturbances?include=weather,alerts&windowDays=7"
   );
@@ -134,7 +277,7 @@ export async function showSerpWeather(): Promise<void> {
   const weather = d.weatherSummary;
   panel.webview.html = renderHtml(
     `SERP Weather — ${project.name}`,
-    `<p class="context">Environment: ${escHtml(env?.name ?? "unknown")} · Project: ${escHtml(project.name)}</p>` +
+    `${evidenceContext()}` +
     (weather
       ? `<table>
           <tr><th>Condition</th><td>${escHtml(weather.condition)}</td></tr>
@@ -144,104 +287,16 @@ export async function showSerpWeather(): Promise<void> {
         </table>`
       : "<p>No weather summary available for current window.</p>") +
     `<p>Disturbances: ${d.disturbanceCount ?? "—"} · Alerts: ${d.alertCount ?? "—"}</p>
-     <p class="meta">Window: 7 days · Source: GET /api/seo/serp-disturbances</p>`
+     ${evidenceFooter("GET /api/seo/serp-disturbances?include=weather,alerts&windowDays=7", "Window: 7 days")}`
   );
 }
 
-// ── Keyword Volatility (Focused Diagnostic Read Surface) ─────────────────────
-
-interface KeywordVolatility {
-  keywordTargetId: string;
-  query: string;
-  locale: string;
-  device: string;
-  sampleSize: number;
-  snapshotCount: number;
-  volatilityScore: number;
-  rankVolatilityComponent: number;
-  aiOverviewComponent: number;
-  featureVolatilityComponent: number;
-  aiOverviewChurn: number;
-  averageRankShift: number;
-  maxRankShift: number;
-  volatilityRegime: string;
-  maturity: string;
-  computedAt: string;
-  [key: string]: unknown;
-}
-
-export async function showKeywordVolatility(): Promise<void> {
-  const project = getActiveProject();
-  if (!project) {
-    vscode.window.showWarningMessage("VEDA: Select a project first.");
-    return;
-  }
-
-  // Ask operator for keyword target ID
-  const ktId = await vscode.window.showInputBox({
-    prompt: "Enter KeywordTarget ID (UUID)",
-    placeHolder: "e.g. a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    validateInput: (v) =>
-      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(v)
-        ? null
-        : "Must be a valid UUID",
-  });
-
-  if (!ktId) return;
-
-  const env = getActiveEnvironment();
-  const result = await apiGet<KeywordVolatility>(
-    `/api/seo/keyword-targets/${ktId}/volatility`
-  );
-
-  if (!result.ok || !result.data) {
-    if (result.status === 404) {
-      vscode.window.showWarningMessage(`VEDA: KeywordTarget ${ktId} not found in this project.`);
-    } else {
-      vscode.window.showErrorMessage(`VEDA: Volatility fetch failed — ${result.error}`);
-    }
-    return;
-  }
-
-  const d = result.data;
-  const panel = vscode.window.createWebviewPanel(
-    "vedaKeywordVolatility",
-    `Volatility — ${d.query}`,
-    vscode.ViewColumn.Beside,
-    { enableScripts: false }
-  );
-
-  panel.webview.html = renderHtml(
-    `Keyword Volatility — ${escHtml(d.query)}`,
-    `<p class="context">Environment: ${escHtml(env?.name ?? "unknown")} · Project: ${escHtml(project.name)}</p>
-     <table>
-       <tr><th>Query</th><td>${escHtml(d.query)}</td></tr>
-       <tr><th>Locale / Device</th><td>${escHtml(d.locale)} / ${escHtml(d.device)}</td></tr>
-       <tr><th>Volatility Score</th><td>${d.volatilityScore}</td></tr>
-       <tr><th>Regime</th><td>${escHtml(d.volatilityRegime)}</td></tr>
-       <tr><th>Maturity</th><td>${escHtml(d.maturity)}</td></tr>
-       <tr><th>Sample Size</th><td>${d.sampleSize} (from ${d.snapshotCount} snapshots)</td></tr>
-       <tr><th>Avg Rank Shift</th><td>${d.averageRankShift}</td></tr>
-       <tr><th>Max Rank Shift</th><td>${d.maxRankShift}</td></tr>
-       <tr><th>Rank Component</th><td>${d.rankVolatilityComponent}</td></tr>
-       <tr><th>AI Overview Component</th><td>${d.aiOverviewComponent}</td></tr>
-       <tr><th>Feature Component</th><td>${d.featureVolatilityComponent}</td></tr>
-       <tr><th>AI Overview Churn</th><td>${d.aiOverviewChurn}</td></tr>
-       <tr><th>Computed At</th><td>${escHtml(d.computedAt)}</td></tr>
-     </table>
-     <p class="meta">Source: GET /api/seo/keyword-targets/${escHtml(ktId)}/volatility</p>`
-  );
-}
-
-// ── Keyword Picker → Overview (Phase 1 Surface E) ────────────────────────────
+// ── Keyword Overview (Primary Inspect) ───────────────────────────────────────
 //
-// Replaces manual UUID entry for the main keyword diagnostic flow.
-// 1. Fetches keyword targets from GET /api/seo/keyword-targets
+// 1. Fetches keyword targets from GET /api/seo/keyword-targets?limit=200
 // 2. Shows QuickPick for selection
 // 3. Fetches GET /api/seo/keyword-targets/{id}/overview
-// 4. Renders bounded read-only overview panel
-//
-// Manual UUID entry (showKeywordVolatility) is retained as fallback.
+// 4. Renders bounded read-only overview panel with evidence footer
 
 interface KeywordTargetListItem {
   id: string;
@@ -308,8 +363,6 @@ export async function showKeywordOverview(): Promise<void> {
     return;
   }
 
-  const env = getActiveEnvironment();
-
   // Step 1: Fetch keyword targets for this project
   const listResult = await apiGet<KeywordTargetListItem[]>(
     "/api/seo/keyword-targets?limit=200"
@@ -367,13 +420,14 @@ export async function showKeywordOverview(): Promise<void> {
 
   panel.webview.html = renderHtml(
     `Keyword Overview — ${escHtml(d.query)}`,
-    `<p class="context">Environment: ${escHtml(env?.name ?? "unknown")} · Project: ${escHtml(project.name)}</p>
+    `${evidenceContext()}
 
      <h2>Identity</h2>
      <table>
        <tr><th>Query</th><td>${escHtml(d.query)}</td></tr>
        <tr><th>Locale / Device</th><td>${escHtml(d.locale)} / ${escHtml(d.device)}</td></tr>
        <tr><th>Snapshots</th><td>${d.snapshotCount}</td></tr>
+       <tr><th>KeywordTarget ID</th><td><code>${escHtml(d.keywordTargetId)}</code></td></tr>
      </table>
 
      <h2>Volatility</h2>
@@ -411,125 +465,102 @@ export async function showKeywordOverview(): Promise<void> {
          </table>`
       : "<p>No snapshots available.</p>") +
 
-    `<p class="meta">Source: GET /api/seo/keyword-targets/${escHtml(picked.target.id)}/overview</p>`
+    `${evidenceFooter(
+      `GET /api/seo/keyword-targets/${picked.target.id}/overview`,
+      `KeywordTarget: ${picked.target.id}`
+    )}`
   );
 }
 
-// ── Project Investigation Summary (Phase 1 Surface F) ────────────────────────
+// ── Keyword Volatility (Secondary/Fallback) ──────────────────────────────────
 //
-// Calls GET /api/seo/volatility-summary?windowDays=7
-// Renders bounded read-only project-level investigation summary.
-// No client-side recomputation. No sidebar. No panel framework.
+// Manual UUID entry path. Retained as a secondary/fallback surface per
+// information-architecture.md. The primary keyword inspect path is
+// showKeywordOverview above.
 
-interface VolatilitySummary {
-  windowDays: number | null;
-  alertThreshold: number;
-  alertKeywordCount: number;
-  alertRatio: number;
-  keywordCount: number;
-  activeKeywordCount: number;
-  averageVolatility: number;
-  maxVolatility: number;
-  highVolatilityCount: number;
-  mediumVolatilityCount: number;
-  lowVolatilityCount: number;
-  stableCount: number;
-  preliminaryCount: number;
-  developingCount: number;
-  stableCountByMaturity: number;
-  weightedProjectVolatilityScore: number;
-  volatilityConcentrationRatio: number | null;
-  top3RiskKeywords: Array<{
-    keywordTargetId: string;
-    query: string;
-    volatilityScore: number;
-    volatilityRegime: string;
-    volatilityMaturity: string;
-    exceedsThreshold: boolean;
-  }>;
+interface KeywordVolatility {
+  keywordTargetId: string;
+  query: string;
+  locale: string;
+  device: string;
+  sampleSize: number;
+  snapshotCount: number;
+  volatilityScore: number;
+  rankVolatilityComponent: number;
+  aiOverviewComponent: number;
+  featureVolatilityComponent: number;
+  aiOverviewChurn: number;
+  averageRankShift: number;
+  maxRankShift: number;
+  volatilityRegime: string;
+  maturity: string;
+  computedAt: string;
+  [key: string]: unknown;
 }
 
-export async function showProjectInvestigation(): Promise<void> {
+export async function showKeywordVolatility(): Promise<void> {
   const project = getActiveProject();
   if (!project) {
-    vscode.window.showWarningMessage("VEDA: Select a project first (VEDA: Select Project).");
+    vscode.window.showWarningMessage("VEDA: Select a project first.");
     return;
   }
 
-  const env = getActiveEnvironment();
-  const result = await apiGet<VolatilitySummary>(
-    "/api/seo/volatility-summary?windowDays=7"
+  // Ask operator for keyword target ID
+  const ktId = await vscode.window.showInputBox({
+    prompt: "Enter KeywordTarget ID (UUID)",
+    placeHolder: "e.g. a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    validateInput: (v) =>
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(v)
+        ? null
+        : "Must be a valid UUID",
+  });
+
+  if (!ktId) return;
+
+  const result = await apiGet<KeywordVolatility>(
+    `/api/seo/keyword-targets/${ktId}/volatility`
   );
 
   if (!result.ok || !result.data) {
-    vscode.window.showErrorMessage(`VEDA: Project investigation failed — ${result.error}`);
+    if (result.status === 404) {
+      vscode.window.showWarningMessage(`VEDA: KeywordTarget ${ktId} not found in this project.`);
+    } else {
+      vscode.window.showErrorMessage(`VEDA: Volatility fetch failed — ${result.error}`);
+    }
     return;
   }
 
   const d = result.data;
   const panel = vscode.window.createWebviewPanel(
-    "vedaProjectInvestigation",
-    `Investigation — ${project.name}`,
+    "vedaKeywordVolatility",
+    `Volatility — ${d.query}`,
     vscode.ViewColumn.Beside,
     { enableScripts: false }
   );
 
-  const top3Html = d.top3RiskKeywords.length > 0
-    ? `<table>
-        <tr><th>Query</th><th>Score</th><th>Regime</th><th>Maturity</th><th>Alert</th></tr>
-        ${d.top3RiskKeywords.map((k) =>
-          `<tr>
-            <td>${escHtml(k.query)}</td>
-            <td>${k.volatilityScore}</td>
-            <td>${escHtml(k.volatilityRegime)}</td>
-            <td>${escHtml(k.volatilityMaturity)}</td>
-            <td>${k.exceedsThreshold ? "⚠" : "—"}</td>
-          </tr>`
-        ).join("")}
-       </table>`
-    : "<p>No active risk keywords.</p>";
-
   panel.webview.html = renderHtml(
-    `Project Investigation — ${escHtml(project.name)}`,
-    `<p class="context">Environment: ${escHtml(env?.name ?? "unknown")} · Project: ${escHtml(project.name)}</p>
-
-     <h2>Project Summary</h2>
+    `Keyword Volatility — ${escHtml(d.query)}`,
+    `${evidenceContext()}
      <table>
-       <tr><th>Window</th><td>${d.windowDays ?? "all time"} days</td></tr>
-       <tr><th>Keywords (total)</th><td>${d.keywordCount}</td></tr>
-       <tr><th>Keywords (active)</th><td>${d.activeKeywordCount}</td></tr>
-       <tr><th>Average Volatility</th><td>${d.averageVolatility}</td></tr>
-       <tr><th>Max Volatility</th><td>${d.maxVolatility}</td></tr>
-       <tr><th>Weighted Score</th><td>${d.weightedProjectVolatilityScore}</td></tr>
+       <tr><th>Query</th><td>${escHtml(d.query)}</td></tr>
+       <tr><th>Locale / Device</th><td>${escHtml(d.locale)} / ${escHtml(d.device)}</td></tr>
+       <tr><th>KeywordTarget ID</th><td><code>${escHtml(d.keywordTargetId)}</code></td></tr>
+       <tr><th>Volatility Score</th><td>${d.volatilityScore}</td></tr>
+       <tr><th>Regime</th><td>${escHtml(d.volatilityRegime)}</td></tr>
+       <tr><th>Maturity</th><td>${escHtml(d.maturity)}</td></tr>
+       <tr><th>Sample Size</th><td>${d.sampleSize} (from ${d.snapshotCount} snapshots)</td></tr>
+       <tr><th>Avg Rank Shift</th><td>${d.averageRankShift}</td></tr>
+       <tr><th>Max Rank Shift</th><td>${d.maxRankShift}</td></tr>
+       <tr><th>Rank Component</th><td>${d.rankVolatilityComponent}</td></tr>
+       <tr><th>AI Overview Component</th><td>${d.aiOverviewComponent}</td></tr>
+       <tr><th>Feature Component</th><td>${d.featureVolatilityComponent}</td></tr>
+       <tr><th>AI Overview Churn</th><td>${d.aiOverviewChurn}</td></tr>
+       <tr><th>Computed At</th><td>${escHtml(d.computedAt)}</td></tr>
      </table>
-
-     <h2>Volatility Distribution</h2>
-     <table>
-       <tr><th>High (≥60)</th><td>${d.highVolatilityCount}</td></tr>
-       <tr><th>Medium (≥30)</th><td>${d.mediumVolatilityCount}</td></tr>
-       <tr><th>Low (≥1)</th><td>${d.lowVolatilityCount}</td></tr>
-       <tr><th>Stable (0)</th><td>${d.stableCount}</td></tr>
-     </table>
-
-     <h2>Maturity Distribution</h2>
-     <table>
-       <tr><th>Preliminary</th><td>${d.preliminaryCount}</td></tr>
-       <tr><th>Developing</th><td>${d.developingCount}</td></tr>
-       <tr><th>Stable</th><td>${d.stableCountByMaturity}</td></tr>
-     </table>
-
-     <h2>Alerts</h2>
-     <table>
-       <tr><th>Alert Threshold</th><td>${d.alertThreshold}</td></tr>
-       <tr><th>Alert Keywords</th><td>${d.alertKeywordCount}</td></tr>
-       <tr><th>Alert Ratio</th><td>${d.alertRatio}</td></tr>
-       <tr><th>Concentration Ratio</th><td>${d.volatilityConcentrationRatio ?? "—"}</td></tr>
-     </table>
-
-     <h2>Top 3 Risk Keywords</h2>
-     ${top3Html}
-
-     <p class="meta">Source: GET /api/seo/volatility-summary?windowDays=7</p>`
+     ${evidenceFooter(
+       `GET /api/seo/keyword-targets/${ktId}/volatility`,
+       `KeywordTarget: ${ktId}`
+     )}`
   );
 }
 
@@ -552,8 +583,9 @@ function renderHtml(title: string, body: string): string {
     table { border-collapse: collapse; width: 100%; margin: 12px 0; }
     th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--vscode-panel-border, #333); }
     th { width: 180px; opacity: 0.8; }
+    code { font-family: var(--vscode-editor-font-family, monospace); font-size: 0.9em; opacity: 0.85; }
     .context { font-size: 0.85em; opacity: 0.7; margin-bottom: 8px; }
-    .meta { font-size: 0.8em; opacity: 0.5; margin-top: 16px; }
+    .meta { font-size: 0.8em; opacity: 0.5; margin-top: 16px; border-top: 1px solid var(--vscode-panel-border, #333); padding-top: 8px; }
   </style>
 </head>
 <body>

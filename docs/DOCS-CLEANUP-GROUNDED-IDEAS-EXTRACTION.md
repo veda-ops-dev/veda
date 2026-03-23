@@ -467,3 +467,54 @@ The Search Console lane now has a bounded performance read package scoped over e
 - implement the two bounded read surfaces first
 - validate them with a separate hammer module
 - consider broader Search Console read work only after the page/day read layer is green and genuinely insufficient
+
+## VS Code Successor Audit Preservation — Boundary / IA Freeze
+
+### Resolution summary
+
+The VS Code successor audit produced two classes of output:
+1. active control-surface truth that needed to be promoted into docs now
+2. useful future ideas that should be preserved without activating them yet
+
+The active truth is now captured in:
+- docs/systems/operator-surfaces/vscode/veda-surface.md
+- docs/systems/operator-surfaces/vscode/information-architecture.md
+
+### Grounded ideas promoted to active successor truth
+- the VEDA portion of the extension must be defined explicitly rather than inferred from current commands
+- the extension needs a frozen information architecture before more coding occurs
+- the VEDA portion should optimize for fast orientation, observatory watch, bounded inspect surfaces, and evidence/source honesty
+- current successor shape is intentionally small:
+  - always visible context = environment, project, reachability, freshness
+  - watch = Project Investigation Summary, SERP Weather
+  - inspect = Keyword Overview
+  - secondary = Keyword Volatility
+- the extension gate should be repeated across all major VS Code successor docs to reduce future drift
+
+### Preserved but intentionally deferred ideas
+- Page Command Center-like page-aware inspect destination
+- Search Console read-surface exposure in the extension
+- GA4 read-surface exposure in the extension
+- YouTube read-surface exposure in the extension
+- SERP Promotions exposure in the extension
+- proposal visibility surfaces
+- stronger alert indicators and continuity hints
+- richer route/file-aware repo context
+
+### Explicitly reserved for Project V
+- next-valid-action guidance
+- sequencing/orchestration visibility
+- strategic planning context
+- planning-owned task direction
+
+### Explicitly reserved for V Forge
+- draft state
+- revision state
+- publishing readiness / publishing state
+- execution or production output status
+
+### Ideas explicitly rejected for the current VEDA extension pass
+- turning the extension into a showroom for every available VEDA endpoint
+- letting VEDA imply planning authority because there is only one operator
+- letting VEDA imply execution authority because repo work is adjacent
+- treating preserved future ideas as current coding scope merely because they were named in the audit

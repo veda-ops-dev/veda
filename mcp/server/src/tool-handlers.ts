@@ -198,6 +198,22 @@ export async function handleToolCall(
       return handleCreateCgJunction(args, apiClient, "/api/content-graph/page-entities", "pageId", "entityId", "role");
     case "create_cg_schema_usage":
       return handleCreateCgSchemaUsage(args, apiClient);
+    // ── Owned Performance: Search Console ─────────────────────────────────
+    case "get_sc_performance_overview":
+      return handleScPerformanceOverview(args, apiClient);
+    case "get_sc_indexation_summary":
+      return handleScIndexationSummary(args, apiClient);
+    case "get_sc_page_performance_history":
+      return handleScPagePerformanceHistory(args, apiClient);
+    case "get_sc_url_inspection_history":
+      return handleScUrlInspectionHistory(args, apiClient);
+    // ── Owned Performance: GA4 ────────────────────────────────────────────
+    case "get_ga4_overview":
+      return handleGa4Overview(args, apiClient);
+    case "get_ga4_attribution":
+      return handleGa4Attribution(args, apiClient);
+    case "get_ga4_page_trend":
+      return handleGa4PageTrend(args, apiClient);
     // ── Keyword-level observatory ─────────────────────────────────────────
     case "get_keyword_overview":
       return handleKeywordSubresource(args, apiClient, "overview");
@@ -927,6 +943,232 @@ async function handleListCgEntities(
 
   const queryString = buildQueryString(queryParams);
   const response = await apiClient.fetch(`/api/content-graph/entities${queryString}`);
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Owned Performance: Search Console handlers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Validate and clamp windowDays (1-90, default 30)
+ */
+function clampWindowDays(value: unknown): number {
+  if (value === undefined || value === null) return 30;
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n) || n < 1 || n > 90) {
+    throw new McpError(ErrorCode.InvalidParams, "windowDays must be between 1 and 90");
+  }
+  return n;
+}
+
+/**
+ * Validate and clamp pageLimit (1-50, default 20)
+ */
+function clampPageLimit(value: unknown): number {
+  if (value === undefined || value === null) return 20;
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n) || n < 1 || n > 50) {
+    throw new McpError(ErrorCode.InvalidParams, "pageLimit must be between 1 and 50");
+  }
+  return n;
+}
+
+/**
+ * Validate and clamp a generic limit param with configurable bounds
+ */
+function clampGenericLimit(value: unknown, min: number, max: number, defaultVal: number): number {
+  if (value === undefined || value === null) return defaultVal;
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n) || n < min || n > max) {
+    throw new McpError(ErrorCode.InvalidParams, `limit must be between ${min} and ${max}`);
+  }
+  return n;
+}
+
+/**
+ * get_sc_performance_overview: GET /api/owned-performance/search-console/targets/:id/performance-overview
+ *
+ * Read-only. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleScPerformanceOverview(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const windowDays = clampWindowDays(args.windowDays);
+  const pageLimit = clampPageLimit(args.pageLimit);
+
+  const queryString = buildQueryString({ windowDays, pageLimit });
+  const response = await apiClient.fetch(
+    `/api/owned-performance/search-console/targets/${targetId}/performance-overview${queryString}`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+/**
+ * get_sc_indexation_summary: GET /api/owned-performance/search-console/targets/:id/indexation-summary
+ *
+ * Read-only. No query params. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleScIndexationSummary(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const response = await apiClient.fetch(
+    `/api/owned-performance/search-console/targets/${targetId}/indexation-summary`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+/**
+ * get_sc_page_performance_history: GET /api/owned-performance/search-console/targets/:id/page-performance-history
+ *
+ * Read-only. Requires page query param. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleScPagePerformanceHistory(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const page = args.page as string;
+  if (!page) throw new McpError(ErrorCode.InvalidParams, "page is required");
+
+  const windowDays = clampWindowDays(args.windowDays);
+
+  const queryString = buildQueryString({ page, windowDays });
+  const response = await apiClient.fetch(
+    `/api/owned-performance/search-console/targets/${targetId}/page-performance-history${queryString}`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+/**
+ * get_sc_url_inspection_history: GET /api/owned-performance/search-console/targets/:id/url-inspection-history
+ *
+ * Read-only. Requires url query param. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleScUrlInspectionHistory(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const url = args.url as string;
+  if (!url) throw new McpError(ErrorCode.InvalidParams, "url is required");
+
+  const limit = clampGenericLimit(args.limit, 1, 100, 50);
+
+  const queryString = buildQueryString({ url, limit });
+  const response = await apiClient.fetch(
+    `/api/owned-performance/search-console/targets/${targetId}/url-inspection-history${queryString}`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Owned Performance: GA4 handlers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * get_ga4_overview: GET /api/owned-performance/ga4/targets/:id/overview
+ *
+ * Read-only. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleGa4Overview(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const windowDays = clampWindowDays(args.windowDays);
+  const pageLimit = clampPageLimit(args.pageLimit);
+
+  const queryString = buildQueryString({ windowDays, pageLimit });
+  const response = await apiClient.fetch(
+    `/api/owned-performance/ga4/targets/${targetId}/overview${queryString}`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+/**
+ * get_ga4_attribution: GET /api/owned-performance/ga4/targets/:id/attribution
+ *
+ * Read-only. Optional hostName filter. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleGa4Attribution(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const windowDays = clampWindowDays(args.windowDays);
+
+  const queryParams: Record<string, unknown> = { windowDays };
+  if (args.hostName) queryParams.hostName = args.hostName;
+
+  const queryString = buildQueryString(queryParams);
+  const response = await apiClient.fetch(
+    `/api/owned-performance/ga4/targets/${targetId}/attribution${queryString}`
+  );
+  if (!response.ok) await handleApiError(response);
+  const data = await response.json();
+  return formatToolResult(data);
+}
+
+/**
+ * get_ga4_page_trend: GET /api/owned-performance/ga4/targets/:id/page-trend
+ *
+ * Read-only. Requires hostName and pagePath. Project scoping via ApiClient headers. HTTP API only.
+ */
+async function handleGa4PageTrend(
+  args: Record<string, unknown>,
+  apiClient: ApiClient
+): Promise<unknown> {
+  const targetId = args.targetId as string;
+  if (!targetId) throw new McpError(ErrorCode.InvalidParams, "targetId is required");
+  validateUuid(targetId, "targetId");
+
+  const hostName = args.hostName as string;
+  if (!hostName) throw new McpError(ErrorCode.InvalidParams, "hostName is required");
+
+  const pagePath = args.pagePath as string;
+  if (!pagePath) throw new McpError(ErrorCode.InvalidParams, "pagePath is required");
+
+  const windowDays = clampWindowDays(args.windowDays);
+
+  const queryString = buildQueryString({ hostName, pagePath, windowDays });
+  const response = await apiClient.fetch(
+    `/api/owned-performance/ga4/targets/${targetId}/page-trend${queryString}`
+  );
   if (!response.ok) await handleApiError(response);
   const data = await response.json();
   return formatToolResult(data);
