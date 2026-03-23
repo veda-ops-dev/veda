@@ -282,6 +282,43 @@ The SERP promotions package has moved from implementation-planning posture into 
 - assign SIL layer number during next registry update
 - MCP tool definitions and VS Code extension integration are deferred until needed
 
+## Crawl / Indexation Observatory v1 — Docs-First Boundary Decision
+
+### Resolution summary
+
+The initial framing "Crawl / Indexation Observatory" was evaluated against repo truth. The conclusion is that v1 must be narrower than the name suggests. VEDA's only honest crawl/indexation data source is `ScUrlInspection` (Google URL Inspection API results), which is already captured and hammer-validated in the Search Console owned-performance lane. v1 is therefore an indexation eligibility read surface over existing data, not a new observatory domain or ingest lane.
+
+### Grounded ideas preserved
+
+- the only honest crawl/indexation evidence VEDA owns is `ScUrlInspection` — point-in-time Google-reported indexed state per URL
+- URL Inspection is not a crawler, not a site audit, and not general site truth — source honesty must be explicit in every surface
+- absence of an inspection record for a URL means VEDA has not inspected it, not that the URL is unindexed
+- v1 is read-only compute-on-read over existing data — the correct next step after a validated write floor, following the YouTube/GA4/SERP Promotions pattern
+- two bounded surfaces are justified: property-level indexation summary (latest inspection per URL, aggregated) and per-URL inspection history with state-change detection
+- canonical alignment (googleCanonical vs userCanonical) is useful bounded interpretation that requires only existing promoted fields
+- inspection history over time creates the trend dimension for the same URL — this is the time model for this lane
+- a separate doc folder (`crawl-indexation/`) is justified because the interpretation concern is distinct from the SC ingest concern, even though the data source is SC
+
+### Ideas explicitly rejected
+
+- building a crawler inside VEDA
+- site-audit platform or technical SEO command center
+- sitemap monitoring (no data source exists)
+- robots.txt parsing infrastructure (URL Inspection reports this per URL, but VEDA does not parse robots.txt files)
+- log-file integration (no data source exists)
+- claiming site-wide indexation truth from sparse per-URL inspection data
+- schema changes, new tables, new ingest routes at v1
+- remediation workflow or recommendations
+- dashboard product behavior
+- cross-lane comparison in this pass
+- the name "Crawl / Indexation Observatory" at face value — v1 is honestly "Indexation Eligibility Read Surfaces"
+
+### Active direction
+
+- implement two bounded read surfaces per the implementation plan
+- keep the lane honest about source limitations
+- treat any future broader crawl data source (log files, external crawlers, BigQuery bulk export) as separate bounded work with its own doctrine
+
 ## GA4 Read Surfaces v1 Decision Artifacts
 
 ### Resolution summary
@@ -345,3 +382,29 @@ The GA4 read surfaces package has moved from implementation-planning posture int
 - keep the three surfaces bounded and compute-on-read
 - treat any future per-page breakdown, enrichment, or cross-lane work as separate bounded follow-on
 - MCP tool definitions and VS Code extension integration are deferred until needed
+
+## SC Indexation Eligibility Read Surfaces v1 Implementation Complete
+
+### Resolution summary
+
+The initial crawl/indexation framing has now resolved into implemented-and-validated repo reality as a narrower package: Search Console indexation eligibility read surfaces over existing `ScUrlInspection` observations. No new observation family, no crawler, and no schema changes were required. The full coordinator run passed at **916 PASS / 0 FAIL / 11 SKIP**, and the standalone hammer module passed at **40 PASS / 0 FAIL / 0 SKIP**.
+
+### Grounded ideas preserved
+- the honest v1 shape is a read surface over existing `ScUrlInspection` rows, not a crawler lane
+- indexation eligibility is a distinct interpretation concern worth its own bounded successor docs even though the source data lives in the Search Console owned-performance lane
+- property-level summary and per-URL inspection history are enough for v1; anything broader would be pretending bounded inspection data is site-wide crawl truth
+- source honesty requires explicit `inspected_urls_only` posture in route metadata and docs
+- standalone hammer safety matters for new modules; coordinator-only assumptions should not remain hidden if the module may be run directly
+- no schema changes were needed; compute-on-read over existing inspection rows was sufficient
+
+### Ideas explicitly rejected
+- building a crawler or crawl inventory
+- creating a new observatory table family for v1
+- inferring whole-site crawl/indexation truth from sparse inspected URLs
+- turning the lane into remediation or dashboard behavior
+- delaying validation even after the coordinator and standalone module were both green
+
+### Active direction
+- keep broader crawl work deferred unless a future source family justifies it explicitly
+- treat any future expansion beyond Search Console inspection truth as separate bounded work
+- preserve the current lane as an indexation eligibility read layer, not a generic technical SEO surface

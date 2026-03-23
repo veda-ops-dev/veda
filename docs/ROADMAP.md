@@ -34,7 +34,7 @@ VEDA is operationally complete when all of the following are true. They are all 
 
 - **VEDA is observability-only.** No drafts, editorial workflow, publishing, blueprint, or distribution surfaces exist or are planned inside VEDA.
 - **Clean repo is the sole operational repository.** `C:\dev\veda-ops-dev\veda` is the only repo used for active work. Legacy repo `C:\dev\veda` is archived with `ARCHIVED.md` in its root.
-- **Hammer baseline is green.** Full coordinator `scripts/api-hammer.ps1` passes at 878 PASS / 0 FAIL / 9 SKIP.
+- **Hammer baseline is green.** Full coordinator `scripts/api-hammer.ps1` passes at 916 PASS / 0 FAIL / 11 SKIP.
 - **All active VEDA observability surfaces are hammer-validated.** SIL 1–25, content graph, VEDA brain, observatory floor, ingestion pipeline, source capture, Search Console v1 floor, YouTube Y1 observation + read surfaces, GA4 observation floor, and SERP Promotions v1 all pass.
 - **Docs align to repo truth.** All path references in active docs resolve correctly. No doc references legacy repo paths as active truth.
 - **MCP operator surface is validated.** MCP server is HTTP-only, no direct DB access, tool definitions aligned to live API routes.
@@ -154,8 +154,9 @@ These bounded packages were implemented and validated after the Phase 0–7 reco
 - **GA4 owned-performance floor** — `Ga4PropertyTarget`, `Ga4PageObservation`, `Ga4PageBreakdown` models; ingestion route; hammer module `hammer-ga4-owned-performance.ps1`
 - **Search Console v1 floor** — `ScPropertyTarget`, `ScPageObservation`, `ScUrlInspection` models; ingestion route; hammer module `hammer-sc-owned-performance.ps1`
 - **YouTube Y1 read surfaces** — compute-on-read read routes over Y1 observation data; hammer module `hammer-youtube-read-surfaces.ps1`; VS Code extension types and results panel renderer updated
-- **SERP Promotions v1 (SIL-25)** — pure library at `src/lib/seo/serp-promotions.ts`; read route at `GET /api/seo/serp-promotions`; hammer module `hammer-serp-promotions.ps1`; registered in SIL registry as Layer 25
+- **SERP Promotions v1 (SIL-25)** — pure library at `src/lib/seo/serp-promotions.ts`; read route at `GET /api/seo/keyword-targets/:id/serp-promotions`; hammer module `hammer-serp-promotions.ps1`; registered in SIL registry as Layer 25
 - **GA4 read surfaces** — compute-on-read read routes over GA4 observation data (`overview`, `page-trend`, `attribution`); pure library at `src/lib/owned-performance/ga4/ga4-read-surfaces.ts`; hammer module `hammer-ga4-read-surfaces.ps1`
+- **SC indexation eligibility read surfaces** — compute-on-read read routes over existing `ScUrlInspection` data (`indexation-summary`, `url-inspection-history`); pure library at `src/lib/owned-performance/search-console/sc-indexation-surfaces.ts`; hammer module `hammer-sc-indexation-surfaces.ps1`
 
 Hammer baseline moved from 680/0/10 to 878/0/9 with these additions.
 
@@ -194,3 +195,4 @@ If a change to VEDA surfaces, docs, or structure causes any of the following, bo
 The reconstruction roadmap (Phases 0–7) was executed against clean repo `C:\dev\veda-ops-dev\veda`.
 Legacy repo source: `C:\dev\veda`, branch `feature/veda-command-center`, commit `31a8deb`.
 Carry-forward scope: `CARRY_FORWARD_MANIFEST.txt`.
+
