@@ -6,6 +6,7 @@
  * - Carry project context via x-project-id header
  * - Surface transport errors clearly
  * - Return parsed JSON or structured error
+ * - Update transport metadata (reachability + freshness) after each call
  *
  * Responsibilities explicitly excluded:
  * - Domain logic
@@ -14,7 +15,12 @@
  * - Direct DB access
  */
 
-import { getActiveEnvironment, getActiveProject } from "./state";
+import {
+  getActiveEnvironment,
+  getActiveProject,
+  recordTransportSuccess,
+  recordTransportError,
+} from "./state";
 
 export interface ApiResult<T = unknown> {
   ok: boolean;
@@ -29,6 +35,7 @@ export async function apiGet<T = unknown>(
 ): Promise<ApiResult<T>> {
   const env = getActiveEnvironment();
   if (!env) {
+    recordTransportError("No active environment configured");
     return { ok: false, status: 0, data: null, error: "No active environment configured" };
   }
 
@@ -63,6 +70,7 @@ export async function apiGet<T = unknown>(
     }
 
     if (response.ok && parsed && typeof parsed === "object" && "data" in (parsed as Record<string, unknown>)) {
+      recordTransportSuccess();
       return {
         ok: true,
         status: response.status,
@@ -71,13 +79,15 @@ export async function apiGet<T = unknown>(
       };
     }
 
+    const errorMsg = typeof parsed === "object" && parsed !== null && "error" in (parsed as Record<string, unknown>)
+      ? String((parsed as { error: unknown }).error)
+      : `HTTP ${response.status}: ${response.statusText}`;
+    recordTransportError(errorMsg);
     return {
       ok: false,
       status: response.status,
       data: null,
-      error: typeof parsed === "object" && parsed !== null && "error" in (parsed as Record<string, unknown>)
-        ? String((parsed as { error: unknown }).error)
-        : `HTTP ${response.status}: ${response.statusText}`,
+      error: errorMsg,
     };
   } catch (err) {
     const message =
@@ -86,6 +96,7 @@ export async function apiGet<T = unknown>(
           ? "Request timed out (30s)"
           : err.message
         : "Unknown transport error";
+    recordTransportError(message);
     return { ok: false, status: 0, data: null, error: message };
   }
 }

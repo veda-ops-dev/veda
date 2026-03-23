@@ -1,35 +1,68 @@
 # VEDA VS Code Operator Surface
 
-Phase 1 successor surface for the V Ecosystem.
+Successor repo-native operator surface for the V Ecosystem.
 
 ## What This Is
 
-A thin, read-only VS Code extension that connects to VEDA observability APIs.
-It is a delivery surface — it does not own data, compute analytics, or mutate system state.
+A thin, read-only VS Code extension that connects to governed VEDA API surfaces.
+It is a delivery surface.
+It does not own data, compute observatory truth locally, or mutate system state.
 
-## Surfaces
+Inside the extension:
+- **Project V plans**
+- **VEDA observes**
+- **V Forge executes**
 
-- **Select Environment** — switch between API environments (local, staging, etc.)
-- **Select Project** — pick the active project from the API
-- **SERP Weather** — project-level SERP disturbance/weather summary (SIL-16–24 composite)
-- **Keyword Volatility** — focused diagnostic for a specific keyword target (SIL-3)
+The current extension work is about the **VEDA portion** only, and that portion remains observatory-only.
 
-## Invariants
+## Current Surface Shape
 
-- No direct DB access (no Prisma, no connection strings)
-- No local business logic (all computation happens server-side)
-- No hidden mutation (all commands are reads)
-- Explicit environment and project context (always visible in status bar)
-- Thin HTTP client only — calls governed API routes
+### Always visible (status bar)
+- Active environment — click to switch
+- Active project — click to switch
+- API reachability — shows whether last API call succeeded or failed
+- Data freshness — shows relative time since last successful API read
+
+### Primary watch surfaces
+- **Project Investigation Summary** — project-level volatility investigation
+- **SERP Weather** — project-level SERP disturbance and weather summary
+
+### Primary inspect surface
+- **Keyword Overview** — keyword picker → bounded keyword overview panel
+
+### Secondary surface
+- **Keyword Volatility (by ID)** — manual UUID entry fallback for raw volatility data
+
+## Evidence Discipline
+
+Every rendered panel shows:
+- Active environment and project
+- API reachability and freshness at time of render
+- Source route used to produce the data
+- Target identity (KeywordTarget ID) where applicable
+- Scope disclosure (window, limit, bounded) where relevant
+
+## What This Extension Does Not Do
+
+- No direct DB access
+- No Prisma
+- No local business logic
+- No hidden mutation
+- No planning/orchestration authority
+- No execution/publishing authority
+- No background polling
+
+If a concern is about planning or sequencing, it belongs to **Project V**.
+If a concern is about drafts, revision, publishing, or execution state, it belongs to **V Forge**.
 
 ## Architecture
 
-```
+```text
 extension.ts          — activation + command registration
-commands.ts           — command implementations (4 commands)
-api-client.ts         — thin HTTP transport (fetch-based, project headers)
-state.ts              — session state (environment + project)
-status-bar.ts         — context indicators
+commands.ts           — command implementations + evidence rendering
+api-client.ts         — thin HTTP transport (fetch-based, project headers, transport meta updates)
+state.ts              — session state (environment + project + transport metadata)
+status-bar.ts         — context indicators (env, project, reachability, freshness)
 ```
 
 ## Development
@@ -44,6 +77,9 @@ Then press F5 in VS Code to launch the Extension Development Host.
 
 ## Source of Truth
 
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
 - `docs/systems/operator-surfaces/vscode/phase-1-spec.md`
-- `docs/ROADMAP.md` Phase 6
+- `docs/systems/operator-surfaces/vscode/roadmap.md`
 - `docs/architecture/V_ECOSYSTEM.md`
+- `docs/ROADMAP.md`

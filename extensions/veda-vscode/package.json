@@ -2,7 +2,7 @@
   "name": "veda-vscode",
   "displayName": "VEDA Operator Surface",
   "description": "Bounded read-only operator surface for the V Ecosystem. Reads from VEDA observability APIs — no DB access, no local business logic, no hidden mutation.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "v-ecosystem",
   "engines": {
     "vscode": "^1.85.0"
@@ -13,10 +13,10 @@
   "activationEvents": [
     "onCommand:veda.selectEnvironment",
     "onCommand:veda.selectProject",
+    "onCommand:veda.showProjectInvestigation",
     "onCommand:veda.showSerpWeather",
-    "onCommand:veda.showKeywordVolatility",
     "onCommand:veda.showKeywordOverview",
-    "onCommand:veda.showProjectInvestigation"
+    "onCommand:veda.showKeywordVolatility"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -30,20 +30,20 @@
         "title": "VEDA: Select Project"
       },
       {
-        "command": "veda.showSerpWeather",
-        "title": "VEDA: Show SERP Weather (Project)"
+        "command": "veda.showProjectInvestigation",
+        "title": "VEDA: Project Investigation Summary"
       },
       {
-        "command": "veda.showKeywordVolatility",
-        "title": "VEDA: Show Keyword Volatility"
+        "command": "veda.showSerpWeather",
+        "title": "VEDA: SERP Weather"
       },
       {
         "command": "veda.showKeywordOverview",
-        "title": "VEDA: Keyword Picker -> Overview"
+        "title": "VEDA: Keyword Overview"
       },
       {
-        "command": "veda.showProjectInvestigation",
-        "title": "VEDA: Project Investigation Summary"
+        "command": "veda.showKeywordVolatility",
+        "title": "VEDA: Keyword Volatility (by ID)"
       }
     ],
     "configuration": {

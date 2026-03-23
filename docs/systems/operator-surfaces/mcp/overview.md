@@ -194,7 +194,7 @@ MCP should remain the system-state side of the bridge, not the everything-side o
 
 ## Relationship to Search Intelligence
 
-In current practice, MCP is especially important for exposing VEDA’s Search Intelligence Layer.
+In current practice, MCP is especially important for exposing VEDA’s Search Intelligence Layer and Owned Performance surfaces.
 That includes surfaces such as:
 - keyword overview
 - volatility
@@ -206,6 +206,8 @@ That includes surfaces such as:
 - domain dominance
 - project-level diagnostics
 - operator reasoning and operator briefing surfaces
+- Search Console performance, indexation, and URL inspection read surfaces
+- GA4 analytics overview, attribution, and page-level trend read surfaces
 
 These remain VEDA-owned derived read surfaces.
 MCP helps assistants access them safely.

@@ -840,6 +840,202 @@ export const toolDefinitions = [
       additionalProperties: false,
     },
   },
+  // ── Owned Performance: Search Console tools ──────────────────────────────────
+  {
+    name: "get_sc_performance_overview",
+    description:
+      "Returns Search Console performance overview for an owned-performance target: top queries, top pages, click/impression/CTR/position aggregates over a configurable window. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        windowDays: {
+          type: "number",
+          description: "Lookback window in days (1-90, default 30)",
+          minimum: 1,
+          maximum: 90,
+        },
+        pageLimit: {
+          type: "number",
+          description: "Max pages to return (1-50, default 20)",
+          minimum: 1,
+          maximum: 50,
+        },
+      },
+      required: ["targetId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_sc_indexation_summary",
+    description:
+      "Returns Search Console indexation summary for an owned-performance target: index coverage status counts and issue breakdown. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+      },
+      required: ["targetId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_sc_page_performance_history",
+    description:
+      "Returns Search Console performance history for a specific page within an owned-performance target. Requires the page URL. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        page: {
+          type: "string",
+          description: "Page URL to retrieve performance history for",
+        },
+        windowDays: {
+          type: "number",
+          description: "Lookback window in days (1-90, default 30)",
+          minimum: 1,
+          maximum: 90,
+        },
+      },
+      required: ["targetId", "page"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_sc_url_inspection_history",
+    description:
+      "Returns Search Console URL inspection history for a specific URL within an owned-performance target. Shows indexing state, crawl info, and coverage over time. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        url: {
+          type: "string",
+          description: "URL to retrieve inspection history for",
+        },
+        limit: {
+          type: "number",
+          description: "Max inspection records to return (1-100, default 50)",
+          minimum: 1,
+          maximum: 100,
+        },
+      },
+      required: ["targetId", "url"],
+      additionalProperties: false,
+    },
+  },
+  // ── Owned Performance: GA4 tools ──────────────────────────────────────────
+  {
+    name: "get_ga4_overview",
+    description:
+      "Returns GA4 analytics overview for an owned-performance target: sessions, users, pageviews, top pages, and engagement metrics over a configurable window. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        windowDays: {
+          type: "number",
+          description: "Lookback window in days (1-90, default 30)",
+          minimum: 1,
+          maximum: 90,
+        },
+        pageLimit: {
+          type: "number",
+          description: "Max pages to return (1-50, default 20)",
+          minimum: 1,
+          maximum: 50,
+        },
+      },
+      required: ["targetId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_ga4_attribution",
+    description:
+      "Returns GA4 traffic attribution for an owned-performance target: channel groupings, source/medium breakdown, and session counts over a configurable window. Optionally filter by hostName. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        windowDays: {
+          type: "number",
+          description: "Lookback window in days (1-90, default 30)",
+          minimum: 1,
+          maximum: 90,
+        },
+        hostName: {
+          type: "string",
+          description: "Filter by hostname (optional)",
+        },
+      },
+      required: ["targetId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_ga4_page_trend",
+    description:
+      "Returns GA4 page-level trend data for a specific page within an owned-performance target. Requires hostName and pagePath. Shows daily sessions, users, and engagement over a configurable window. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        targetId: {
+          type: "string",
+          description: "Owned-performance target UUID",
+          pattern:
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        },
+        hostName: {
+          type: "string",
+          description: "Hostname for the page",
+        },
+        pagePath: {
+          type: "string",
+          description: "Page path to retrieve trend data for",
+        },
+        windowDays: {
+          type: "number",
+          description: "Lookback window in days (1-90, default 30)",
+          minimum: 1,
+          maximum: 90,
+        },
+      },
+      required: ["targetId", "hostName", "pagePath"],
+      additionalProperties: false,
+    },
+  },
   // ── Keyword-level observatory tools ───────────────────────────────────────
   {
     name: "get_keyword_overview",

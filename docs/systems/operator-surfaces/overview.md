@@ -184,6 +184,7 @@ For the current repo phase:
 - the old VS Code extension implementation is not the thing to modernize by default
 - the current job is to define operator-surface architecture cleanly
 - successor docs should describe how operator surfaces relate to Project V, VEDA, and V Forge
+- the VEDA portion of the successor extension now has its own explicit boundary and information architecture docs
 - legacy implementation can be consulted for grounded ideas, but not followed blindly
 
 ---
@@ -195,6 +196,10 @@ This document should be read with:
 - `docs/SYSTEM-INVARIANTS.md`
 - `docs/ROADMAP.md`
 - `docs/architecture/architecture/veda/search-intelligence-layer.md`
+- `docs/systems/operator-surfaces/vscode/veda-surface.md`
+- `docs/systems/operator-surfaces/vscode/information-architecture.md`
+- `docs/systems/operator-surfaces/vscode/phase-1-spec.md`
+- `docs/systems/operator-surfaces/vscode/roadmap.md`
 - `docs/VSCODE-EXTENSION-SPEC.md`
 - `docs/VSCODE-EXTENSION-LIFECYCLE-UX.md`
 - `docs/First-run operator journey.md`

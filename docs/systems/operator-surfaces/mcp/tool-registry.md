@@ -103,6 +103,13 @@ The Claude Desktop dev harness is the cheapest and most practical current path.
 | `create_cg_page_topic` | VEDA | `POST /api/content-graph/page-topics` | W | Active | Yes | Register a topic on a page; logs CG_PAGE_TOPIC_CREATED |
 | `create_cg_page_entity` | VEDA | `POST /api/content-graph/page-entities` | W | Active | Yes | Register an entity on a page; logs CG_PAGE_ENTITY_CREATED |
 | `create_cg_schema_usage` | VEDA | `POST /api/content-graph/schema-usage` | W | Active | Yes | Register a schema type on a page; logs CG_SCHEMA_USAGE_CREATED |
+| `get_sc_performance_overview` | VEDA | `GET /api/owned-performance/search-console/targets/:id/performance-overview` | R | Active | Yes | SC performance overview: top queries, pages, click/impression/CTR/position aggregates. Optional windowDays (1-90) and pageLimit (1-50). |
+| `get_sc_indexation_summary` | VEDA | `GET /api/owned-performance/search-console/targets/:id/indexation-summary` | R | Active | Yes | SC indexation summary: index coverage status counts and issue breakdown. No query params. |
+| `get_sc_page_performance_history` | VEDA | `GET /api/owned-performance/search-console/targets/:id/page-performance-history` | R | Active | Yes | SC per-page performance history. Requires page URL. Optional windowDays (1-90). |
+| `get_sc_url_inspection_history` | VEDA | `GET /api/owned-performance/search-console/targets/:id/url-inspection-history` | R | Active | Yes | SC URL inspection history: indexing state, crawl info, coverage over time. Requires url. Optional limit (1-100). |
+| `get_ga4_overview` | VEDA | `GET /api/owned-performance/ga4/targets/:id/overview` | R | Active | Yes | GA4 analytics overview: sessions, users, pageviews, top pages, engagement. Optional windowDays (1-90) and pageLimit (1-50). |
+| `get_ga4_attribution` | VEDA | `GET /api/owned-performance/ga4/targets/:id/attribution` | R | Active | Yes | GA4 traffic attribution: channel groupings, source/medium breakdown. Optional windowDays (1-90) and hostName filter. |
+| `get_ga4_page_trend` | VEDA | `GET /api/owned-performance/ga4/targets/:id/page-trend` | R | Active | Yes | GA4 page-level trend: daily sessions, users, engagement. Requires hostName and pagePath. Optional windowDays (1-90). |
 | `get_keyword_overview` | VEDA | `GET /api/seo/keyword-targets/:id/overview` | R | Active | Yes | SIL-15 composite overview for a keyword target |
 | `get_keyword_volatility` | VEDA | `GET /api/seo/keyword-targets/:id/volatility` | R | Active | Yes | Volatility score, regime, maturity, and attribution components |
 | `get_change_classification` | VEDA | `GET /api/seo/keyword-targets/:id/change-classification` | R | Active | Yes | SIL-12 change classification and confidence |
