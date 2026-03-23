@@ -399,6 +399,25 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - Hammer module registered in coordinator surface and validated green
 - Full coordinator baseline after SC implementation: **761 PASS / 0 FAIL / 11 SKIP**
 - Lane status is now implementation complete and validated
+
+## LLM Citations / Mentions Observatory v1 — docs-only prep pass
+
+- New doc folder created: `docs/systems/veda/llm-observatory/`
+- Three docs-only artifacts created:
+  - `docs/systems/veda/llm-observatory/llm-citations-judgment.md` — lane boundary judgment with official DataForSEO web research; defines observation model, source honesty rules, explicit activation gate
+  - `docs/systems/veda/llm-observatory/llm-citations-hammer-story.md` — 31 test cases across 9 categories; honest about what fixtures prove vs provider semantics
+  - `docs/systems/veda/llm-observatory/llm-citations-implementation-plan.md` — activation-gated implementation sequence: credits → first payload → truth-sync → schema → routes → hammer
+- Key decisions:
+  - **Source family:** DataForSEO LLM Mentions API (AI Optimization family)
+  - **Platform coverage (per official docs):** Google AI Overviews (multi-region) and ChatGPT (US only, GPT-5)
+  - **Activation gate:** $100/month DataForSEO commitment must be active + first live payload captured before coding starts
+  - **All field/schema decisions marked PROVISIONAL** until first live payload inspection
+  - **v1 observation model:** LlmMentionTarget (governance) + LlmMentionObservation (immutable, rawPayload-preserving)
+  - **Citations stay in rawPayload at v1** — no junction tables, no citation graph
+  - **Write-floor-first** sequence: ingest route before read surfaces
+  - **Explicitly out of scope:** AI visibility scoring, sentiment analysis, recommendation engine, cross-lane merges
+- No application code written; no schema changes; no routes created
+- Lane is in docs-only / deferred / activation-gated posture
 - Read routes remain deferred; v1 remains bounded to write-floor observability only
 
 ## YouTube observatory Y1 read surfaces implementation
