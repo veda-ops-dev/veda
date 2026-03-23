@@ -525,3 +525,41 @@ These rules are part of the VEDA system invariants and must be preserved across 
   - PR #2 `youtube-read-surfaces-v1` -> `search-console-owned-performance-v1`
   - PR #3 `serp-promotions-v1` -> `youtube-read-surfaces-v1`
 - Recommended merge order is PR #1 -> PR #2 -> PR #3
+
+## Crawl / Indexation Observatory v1 — docs-first pass
+
+- New doc folder created: `docs/systems/veda/crawl-indexation/`
+- Three docs-first artifacts created:
+  - `docs/systems/veda/crawl-indexation/overview.md` — lane boundary judgment; concludes v1 is an indexation eligibility read surface over existing `ScUrlInspection` data, not a crawler or site-audit lane
+  - `docs/systems/veda/crawl-indexation/crawl-indexation-hammer-story.md` — 30 test cases across 10 categories before route code exists
+  - `docs/systems/veda/crawl-indexation/crawl-indexation-implementation-plan.md` — bounded implementation sequence: pure library → two routes → hammer → validation
+- Key boundary decisions:
+  - **v1 is read-only over existing data** — no schema changes, no new tables, no new ingest routes
+  - **Source is exclusively `ScUrlInspection`** — no crawler, no log files, no sitemap monitoring
+  - **"Crawl" language is subordinate** — VEDA does not crawl; it preserves what Google reported about crawl/index state
+  - **Two read surfaces** proposed:
+    - `GET /api/owned-performance/search-console/targets/:id/indexation-summary` — aggregate indexation posture across all inspected URLs for a property target
+    - `GET /api/owned-performance/search-console/targets/:id/url-inspection-history` — per-URL inspection timeline with state-change detection
+  - Pure library at `src/lib/owned-performance/search-console/sc-indexation-surfaces.ts`
+  - Hammer at `scripts/hammer/hammer-sc-indexation-surfaces.ps1`
+- Deferred: schema changes, new ingest routes, crawler, sitemap monitoring, remediation workflow, cross-lane comparison, MCP/VS Code integration
+- No application code written; no schema migration applied; no routes created
+- Lane is now in implementation-planning posture, ready for coding after doc acceptance
+
+## SC Indexation Eligibility Read Surfaces v1 implementation complete
+
+- Search Console indexation eligibility read package is now implemented and validated in the clean repo
+- Added application code for:
+  - `src/lib/owned-performance/search-console/sc-indexation-surfaces.ts`
+  - `src/app/api/owned-performance/search-console/targets/[id]/indexation-summary/route.ts`
+  - `src/app/api/owned-performance/search-console/targets/[id]/url-inspection-history/route.ts`
+  - `scripts/hammer/hammer-sc-indexation-surfaces.ps1`
+- No schema changes — entirely compute-on-read over existing `ScUrlInspection` rows
+- Two read-only routes now exist:
+  - `GET /api/owned-performance/search-console/targets/:id/indexation-summary`
+  - `GET /api/owned-performance/search-console/targets/:id/url-inspection-history?url=<encoded-url>`
+- Package remains an indexation eligibility read layer over existing Search Console inspection truth, not a crawler and not a new observation family
+- Hammer module is registered in the coordinator and now works both standalone and under `scripts/api-hammer.ps1`
+- Full coordinator baseline after implementation: **916 PASS / 0 FAIL / 11 SKIP**
+- Standalone module baseline: **40 PASS / 0 FAIL / 0 SKIP**
+- Lane status is now implementation complete and validated
