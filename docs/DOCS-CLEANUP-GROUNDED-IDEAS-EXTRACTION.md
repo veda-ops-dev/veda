@@ -281,3 +281,67 @@ The SERP promotions package has moved from implementation-planning posture into 
 - treat any future enrichment (video carousel history, local pack listings, forum allowlist expansion) as separate bounded follow-on work
 - assign SIL layer number during next registry update
 - MCP tool definitions and VS Code extension integration are deferred until needed
+
+## GA4 Read Surfaces v1 Decision Artifacts
+
+### Resolution summary
+
+The GA4 read surfaces package has been scoped and documented in implementation-planning posture. Three compute-on-read surfaces have been defined over the existing GA4 observation floor (`Ga4PropertyTarget`, `Ga4PageObservation`, `Ga4PageBreakdown`). No schema changes are required. Docs are code-ready for implementation.
+
+### Grounded ideas preserved
+- replay lineage dedup is the critical design decision: when multiple observations exist for the same `(hostName, pagePath, reportingDate)` under different `captureRef` values, aggregation must use only the row with the most recent `capturedAt` — this prevents replay lineage from inflating aggregate numbers
+- hostname honesty requires an inventory surface that shows all observed hostnames with `isCanonical` flags comparing each to the target's `canonicalHostName` — non-production traffic (localhost, staging) must not be hidden or silently merged into canonical
+- attribution `(not set)` transparency requires explicit `notSetCount` and `notSetSessionFraction` fields — GA4 manual attribution produces significant `(not set)` volume and the surface must not hide this noise floor
+- three routes (overview, page-trend, attribution) is the right split because the overview is a composite property-level surface, page-trend requires per-page query params, and attribution has enough distinct output shape and honesty requirements to warrant its own surface
+- `windowDays` bounded to 1–90 is correct for this lane — GA4 observation history is daily-grain and 90 days is a reasonable maximum window without requiring pagination or heavy aggregation
+- page-trend returns 200 with empty series for a valid target with no matching page data — this is not a 404 condition; the page simply has no observations in the window
+- the `hostName` filter on the attribution route allows operators to scope attribution to production-only or any specific hostname
+- in-library dedup (fetch all rows in window, dedup in pure function) is acceptable for v1 — SQL-level dedup can be introduced later if observation volume warrants it
+
+### Ideas explicitly rejected
+- schema expansion (new tables, columns, indexes)
+- per-page device breakdown at v1 (adds query complexity for marginal v1 value)
+- per-page attribution breakdown at v1 (same reasoning)
+- engagement rate as a promoted response field (trivially derivable from metric trio)
+- cross-lane GA4 + Search Console comparison (separate bounded concern)
+- time-over-time change detection (week-over-week, month-over-month — useful but adds interpretation complexity beyond v1)
+- cross-target project-wide aggregation
+- geography breakdown (not in current GA4 observation floor)
+- dashboard product behavior
+- MCP or VS Code integration in this pass
+
+### Active direction
+- implementation complete and validated: 878 PASS / 0 FAIL / 9 SKIP
+- per-page breakdowns and cross-lane comparison are the natural follow-on if v1 proves useful
+- MCP tool definitions and VS Code extension integration are deferred follow-on work
+
+## GA4 Read Surfaces v1 Implementation Complete
+
+### Resolution summary
+
+The GA4 read surfaces package has moved from implementation-planning posture into implemented-and-validated repo reality. Three compute-on-read surfaces now extract structured performance, trend, and attribution information from existing GA4 observation floor tables. No schema changes were required. The full coordinator run passed at **878 PASS / 0 FAIL / 9 SKIP**.
+
+### Grounded ideas preserved
+- replay lineage dedup is the critical correctness invariant: when multiple observations exist for the same `(hostName, pagePath, reportingDate)`, aggregation must use only the row with the most recent `capturedAt` — this prevents replay lineage from inflating aggregate numbers
+- hostname honesty requires an inventory surface that shows all observed hostnames with `isCanonical` flags — non-production traffic must not be hidden or silently merged
+- attribution `(not set)` transparency requires explicit `notSetCount` and `notSetSessionFraction` fields — the surface must not hide the GA4 noise floor
+- three separate routes is the correct split because overview is composite property-level, page-trend requires per-page params, and attribution has distinct honesty requirements
+- in-library dedup (fetch all rows, dedup in pure function) is acceptable for v1 observation volumes
+- a separate hammer module is the cleaner boundary than extending the GA4 ingest hammer into a mixed concern blob
+- fixture dates must be dynamic (relative to test execution time) so tests do not expire out of the default window
+- empty-target behavior is achieved by seeding observations with old dates that fall outside the query window, not by creating a truly empty target
+
+### Ideas explicitly rejected
+- schema expansion (new tables, columns, indexes)
+- per-page device or attribution breakdowns at v1
+- engagement rate as a promoted response field (trivially derivable)
+- cross-lane GA4 + Search Console comparison
+- time-over-time change detection (week-over-week, month-over-month)
+- cross-target project-wide aggregation
+- dashboard product behavior
+- MCP or VS Code integration in this pass
+
+### Active direction
+- keep the three surfaces bounded and compute-on-read
+- treat any future per-page breakdown, enrichment, or cross-lane work as separate bounded follow-on
+- MCP tool definitions and VS Code extension integration are deferred until needed

@@ -470,6 +470,49 @@ These rules are part of the VEDA system invariants and must be preserved across 
 - SIL layer number not yet assigned; will be assigned when registry update is made
 - Lane status is now implementation complete and validated
 
+## GA4 Read Surfaces v1 implementation-decision artifacts
+
+- Three implementation-decision docs created under `docs/systems/veda/owned-performance/`:
+  - `ga4-read-surfaces-judgment.md` — pins three compute-on-read surfaces over existing GA4 observation floor: target overview, page trend, attribution summary
+  - `ga4-read-surfaces-hammer-story.md` — 45 test cases across 11 categories before route code exists
+  - `ga4-read-surfaces-implementation-plan.md` — bounded implementation sequence: pure library → three routes → hammer → validation
+- Key design decisions:
+  - **No schema changes** — entirely compute-on-read over existing `Ga4PropertyTarget`, `Ga4PageObservation`, `Ga4PageBreakdown`
+  - **No new tables, columns, enums, indexes, or migrations**
+  - **Three routes** following the owned-performance route family pattern:
+    - `GET /api/owned-performance/ga4/targets/:id/overview` — composite: top pages, hostname inventory, device summary
+    - `GET /api/owned-performance/ga4/targets/:id/page-trend` — daily series for one page
+    - `GET /api/owned-performance/ga4/targets/:id/attribution` — manual attribution summary with `(not set)` honesty
+  - **Replay lineage dedup rule**: when multiple observations exist for the same page-date under different captureRefs, use only the row with the most recent capturedAt
+  - **Hostname honesty**: hostname inventory shows all observed hostnames with `isCanonical` flag; non-production hostnames are not hidden
+  - **Attribution honesty**: `(not set)` fraction is computed and exposed via `notSetCount` and `notSetSessionFraction` fields
+  - Pure library at `src/lib/owned-performance/ga4/ga4-read-surfaces.ts` — no I/O, deterministic ordering
+  - Hammer at `scripts/hammer/hammer-ga4-read-surfaces.ps1`
+- Deferred: per-page breakdowns, cross-lane comparison, geography, engagement rate, cross-target aggregation, MCP/VS Code integration
+- No application code written; no schema migration applied; no routes created
+- Lane is now in implementation-planning posture, ready for coding after doc acceptance
+
+## GA4 Read Surfaces v1 implementation complete
+
+- Three bounded compute-on-read surfaces implemented over existing GA4 observation floor tables
+- No schema changes — pure compute-on-read over `Ga4PropertyTarget`, `Ga4PageObservation`, `Ga4PageBreakdown`
+- Added pure compute library:
+  - `src/lib/owned-performance/ga4/ga4-read-surfaces.ts` — four exported functions (dedup + three compute), no I/O, deterministic ordering
+- Added routes:
+  - `GET /api/owned-performance/ga4/targets/:id/overview` — composite: top pages, hostname inventory, device summary
+  - `GET /api/owned-performance/ga4/targets/:id/page-trend` — daily series for one page
+  - `GET /api/owned-performance/ga4/targets/:id/attribution` — manual attribution summary with `(not set)` honesty
+- Added hammer:
+  - `scripts/hammer/hammer-ga4-read-surfaces.ps1` — registered in both parse-check and run sections of `api-hammer.ps1`
+  - Seeds via existing GA4 ingest route, tests all three read routes across 11 categories
+- Replay lineage dedup rule: when multiple observations exist for the same `(hostName, pagePath, reportingDate)`, uses only the row with the most recent `capturedAt`; tie-break by `id` DESC
+- Hostname honesty: inventory shows all observed hostnames with `isCanonical` flag; non-production hostnames are not hidden
+- Attribution honesty: `(not set)` fraction computed and exposed via `notSetCount` and `notSetSessionFraction`
+- Cross-project non-disclosure enforced on all three routes (target lookup + projectId match)
+- Three separate routes (not composite) because overview, page-trend, and attribution have distinct query params and output shapes
+- Full coordinator baseline after implementation: **878 PASS / 0 FAIL / 9 SKIP**
+- Lane status is now implementation complete and validated
+
 ## Search-intelligence registry cleanup
 
 - `docs/architecture/architecture/veda/search-intelligence-layer.md` updated to register **Layer 25 - SERP Promotions**

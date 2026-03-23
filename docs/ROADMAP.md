@@ -34,8 +34,8 @@ VEDA is operationally complete when all of the following are true. They are all 
 
 - **VEDA is observability-only.** No drafts, editorial workflow, publishing, blueprint, or distribution surfaces exist or are planned inside VEDA.
 - **Clean repo is the sole operational repository.** `C:\dev\veda-ops-dev\veda` is the only repo used for active work. Legacy repo `C:\dev\veda` is archived with `ARCHIVED.md` in its root.
-- **Hammer baseline is green.** Full coordinator `scripts/api-hammer.ps1` passes at 680 PASS / 0 FAIL / 10 SKIP.
-- **All active VEDA observability surfaces are hammer-validated.** SIL 1–24, content graph, VEDA brain, observatory floor, ingestion pipeline, and source capture all pass.
+- **Hammer baseline is green.** Full coordinator `scripts/api-hammer.ps1` passes at 878 PASS / 0 FAIL / 9 SKIP.
+- **All active VEDA observability surfaces are hammer-validated.** SIL 1–25, content graph, VEDA brain, observatory floor, ingestion pipeline, source capture, Search Console v1 floor, YouTube Y1 observation + read surfaces, GA4 observation floor, and SERP Promotions v1 all pass.
 - **Docs align to repo truth.** All path references in active docs resolve correctly. No doc references legacy repo paths as active truth.
 - **MCP operator surface is validated.** MCP server is HTTP-only, no direct DB access, tool definitions aligned to live API routes.
 - **VS Code operator surface foundation exists.** `extensions/veda-vscode/` is a thin API consumer with explicit environment/project context and four validated read surfaces: SERP weather, keyword volatility, keyword overview (picker → `GET /api/seo/keyword-targets/{id}/overview`), and project investigation summary (`GET /api/seo/volatility-summary`). No local business logic, no DB access, no mutation.
@@ -146,12 +146,25 @@ If a proposed change touches any of the above, it belongs in a different bounded
 - MCP tool definitions for any new API routes
 - Cleanup intelligence layer updates in lockstep with any structural change
 
+### Completed Bounded Enhancements (post-reconstruction)
+
+These bounded packages were implemented and validated after the Phase 0–7 reconstruction. All follow the thin route → pure library → hammer pattern.
+
+- **YouTube Y1 observation floor** — `YtSearchTarget`, `YtSearchSnapshot`, `YtSearchElement` models; ingestion route; hammer module `hammer-youtube-y1.ps1`
+- **GA4 owned-performance floor** — `Ga4PropertyTarget`, `Ga4PageObservation`, `Ga4PageBreakdown` models; ingestion route; hammer module `hammer-ga4-owned-performance.ps1`
+- **Search Console v1 floor** — `ScPropertyTarget`, `ScPageObservation`, `ScUrlInspection` models; ingestion route; hammer module `hammer-sc-owned-performance.ps1`
+- **YouTube Y1 read surfaces** — compute-on-read read routes over Y1 observation data; hammer module `hammer-youtube-read-surfaces.ps1`; VS Code extension types and results panel renderer updated
+- **SERP Promotions v1 (SIL-25)** — pure library at `src/lib/seo/serp-promotions.ts`; read route at `GET /api/seo/serp-promotions`; hammer module `hammer-serp-promotions.ps1`; registered in SIL registry as Layer 25
+- **GA4 read surfaces** — compute-on-read read routes over GA4 observation data (`overview`, `page-trend`, `attribution`); pure library at `src/lib/owned-performance/ga4/ga4-read-surfaces.ts`; hammer module `hammer-ga4-read-surfaces.ps1`
+
+Hammer baseline moved from 680/0/10 to 878/0/9 with these additions.
+
 ### Optional Bounded Enhancements (non-blocking, not required for VEDA operational completeness)
 - VS Code extension Phase 2+ per `docs/systems/operator-surfaces/vscode/roadmap.md`
-- Additional MCP tool coverage for surfaces not yet exposed
+- Additional MCP tool coverage for surfaces not yet exposed (including SC, YouTube read surfaces, SERP Promotions)
 - Search performance ingest hardening if real ingestion gaps surface
 - Any additional SIL surfaces if new observability requirements are established
-- YouTube Search Observatory Y1 observation floor per `docs/systems/veda/youtube-observatory/y1-implementation-plan.md`
+- SC read surfaces (follows YouTube Y1 read surfaces pattern)
 
 ### Belongs Outside VEDA
 - Project V planning and orchestration surfaces
