@@ -408,3 +408,35 @@ The initial crawl/indexation framing has now resolved into implemented-and-valid
 - keep broader crawl work deferred unless a future source family justifies it explicitly
 - treat any future expansion beyond Search Console inspection truth as separate bounded work
 - preserve the current lane as an indexation eligibility read layer, not a generic technical SEO surface
+
+## LLM Citations / Mentions Observatory v1 — Docs-Only Prep
+
+### Resolution summary
+
+The LLM observatory lane has been defined as a docs-only prep pass. Three artifacts establish the lane boundary, hammer story, and implementation plan. All are grounded by official DataForSEO documentation (10 official sources cited). Live implementation is explicitly deferred behind a non-negotiable activation gate: DataForSEO LLM Mentions credits must be enabled ($100/month minimum) and first live payload must be captured and inspected before any code is written.
+
+### Grounded ideas preserved
+- DataForSEO LLM Mentions API is the correct source family for this lane (five Live-only endpoints under the AI Optimization API umbrella)
+- Platform coverage is narrow: Google AI Overviews (multi-region) and ChatGPT (US only, GPT-5) — do not pretend broader coverage
+- The observation model is likely two tables: LlmMentionTarget (governance) + LlmMentionObservation (immutable, rawPayload-preserving)
+- Citations (sources[] array) and search_results[] stay in rawPayload at v1 — no premature citation tables
+- Write-floor-first is the correct implementation sequence
+- All field/schema decisions are PROVISIONAL until first live payload capture
+- Fixture-only hammer tests validate contract behavior, not provider semantics — the docs say this explicitly
+- AI search volume is a DataForSEO-calculated estimate, not actual traffic — source honesty rules require this distinction
+
+### Ideas explicitly rejected
+- AI visibility scoring or ranking system
+- Sentiment analysis pipeline
+- Recommendation or strategy engine
+- Prompt engineering workflow
+- Building citation graphs or authority scoring at v1
+- Cross-lane mega-merges with SERP, Search Console, or GA4 data
+- Schema empire of junction tables and entity resolution before seeing actual payloads
+- Dashboard product behavior
+
+### Active direction
+- Satisfy activation gate: enable DataForSEO LLM Mentions credits
+- Capture and inspect first live payload from Search Mentions endpoint
+- Truth-sync judgment doc against actual payload shape (resolve all PROVISIONAL markers)
+- Then follow the bounded implementation sequence: schema → normalizer → ingest → read surfaces → hammer → validation
